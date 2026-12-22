@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Котёнок в кармане</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e1621;--card:#182533;--accent:#2ea6ff;--gold:#ffd34d;--green:#2d6a4f;--red:#c1202b;--ink:#0b1118}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{font-family:Rubik,system-ui,sans-serif;color:#e6edf3;background:radial-gradient(circle at 1px 1px,rgba(255,255,255,.06) 1px,transparent 1.6px) 0 0/9px 9px,linear-gradient(180deg,#0e1621,#0a0f16);display:flex;justify-content:center;overflow:hidden}
+.app{width:100%;max-width:460px;height:100vh;display:flex;flex-direction:column;padding:10px 12px;gap:10px}
+header{display:flex;align-items:center;gap:10px}
+.avatar{width:40px;height:40px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:22px}
+.title{font-family:"Russo One",sans-serif;font-size:17px}
+.sub{font-size:11px;color:#7f93a6}
+.coins{margin-left:auto;background:#182533;border:2px solid var(--gold);color:var(--gold);padding:4px 10px;font-family:"Russo One",sans-serif;font-size:13px;transform:skewX(-6deg)}
+.pet-wrap{position:relative;background:linear-gradient(180deg,#16324a,#0f2233);border:1px solid #24405a;border-radius:16px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:8px;flex:1;min-height:180px;justify-content:center;overflow:hidden}
+.pet-svg{display:block;filter:drop-shadow(0 10px 12px rgba(0,0,0,.45));transition:transform .2s;position:relative;z-index:2}
+.pet-svg.bounce{animation:bounce .5s}
+@keyframes bounce{0%,100%{transform:translateY(0)}40%{transform:translateY(-14px) scale(1.06)}70%{transform:translateY(4px)}}
+.pet-svg.happy{animation:happy .6s}
+@keyframes happy{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-12px) rotate(-6deg)}60%{transform:translateY(-4px) rotate(6deg)}}
+.pet-svg.sleep{animation:sleepy 2s infinite}
+@keyframes sleepy{0%,100%{transform:scale(1)}50%{transform:scale(1.04) translateY(3px)}}
+.room-decor{position:absolute;inset:0;pointer-events:none;z-index:1;font-size:28px;opacity:.95}
+.room-decor .d{position:absolute}
+.room-decor .window{right:10px;top:10px;font-size:34px}
+.room-decor .rug{left:16px;bottom:10px;font-size:30px}
+.room-decor .bowl{right:26px;bottom:12px;font-size:28px}
+.room-decor .toy{left:50%;bottom:12px;transform:translateX(-50%);font-size:26px}
+.room-decor .shelf{left:10px;top:10px;font-size:26px}
+.room-glow{position:absolute;inset:0;pointer-events:none;z-index:0;background:radial-gradient(circle at 50% 60%,rgba(255,211,77,.12),transparent 60%)}
+.lvl{font-family:"Russo One",sans-serif;font-size:12px;color:var(--gold);z-index:2}
+.bars{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;width:100%;z-index:2}
+.bar{background:#0f1d2b;border-radius:8px;padding:4px 6px;font-size:10px}
+.bar .lbl{display:flex;justify-content:space-between;margin-bottom:3px;color:#9fb3c8}
+.bar .track{height:6px;background:#1c2d3f;border-radius:4px;overflow:hidden}
+.bar .fill{height:100%;border-radius:4px;transition:width .3s}
+.f-sat{background:#ffd34d}.f-mood{background:#2ea6ff}.f-energy{background:#7dff9a}.f-health{background:#ff6b6b}
+.actions{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+button{font-family:"Russo One",sans-serif;font-size:12px;border:0;border-radius:10px;padding:10px 4px;cursor:pointer;color:#fff;background:linear-gradient(180deg,#ff3f4b,#c1202b);text-transform:uppercase;letter-spacing:.4px}
+button.blue{background:linear-gradient(180deg,#3f9bff,#1c6fd1)}
+button.green{background:linear-gradient(180deg,#3ecf8e,#1f8f5f)}
+button.gray{background:linear-gradient(180deg,#2c2f3d,#171922)}
+button:active{transform:scale(.96)}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tabs button{flex:1;padding:7px 2px;font-size:10px;min-width:70px}
+.panel{background:var(--card);border-radius:12px;padding:10px;display:none;flex-direction:column;gap:8px;max-height:42vh;overflow-y:auto}
+.panel.on{display:flex}
+.item{display:flex;align-items:center;gap:8px;background:#12202e;border-radius:10px;padding:8px 10px;font-size:12px}
+.item .ic{font-size:20px}
+.item .nm{flex:1}
+.mini{position:fixed;inset:0;background:rgba(6,10,16,.94);z-index:20;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center}
+.mini.on{display:flex}
+.mini h2{margin:0;font-family:"Russo One",sans-serif;color:var(--gold);font-size:22px}
+.mini .area{position:relative;width:min(86vw,340px);height:min(86vw,340px);border-radius:16px;background:#102a1c;border:2px solid #2e7d32;overflow:hidden}
+.ball{position:absolute;font-size:30px;cursor:pointer;user-select:none;transition:transform .08s}
+.ball:active{transform:scale(1.2)}
+.mini .top{display:flex;gap:16px;font-family:"Russo One",sans-serif;font-size:14px;color:#cfe8ff}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--gold);color:#111;padding:8px 16px;border-radius:10px;font-family:"Russo One",sans-serif;font-size:12px;z-index:30;animation:fade 2s forwards}
+@keyframes fade{0%{opacity:0;transform:translate(-50%,10px)}15%{opacity:1;transform:translate(-50%,0)}85%{opacity:1}100%{opacity:0}}
+.egg-screen{position:fixed;inset:0;background:radial-gradient(circle at 50% 35%,#16324a,#070c12 70%);z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:20px}
+.egg-screen.hidden{display:none}
+.egg-svg{width:140px;height:140px;cursor:pointer;filter:drop-shadow(0 12px 14px rgba(0,0,0,.5));transition:transform .12s;user-select:none;position:relative}
+.egg-svg:active{transform:scale(.94)}
+.egg-svg.shake{animation:boxshake .45s ease-in-out}
+@keyframes boxshake{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}75%{transform:rotate(-5deg)}}
+.box-glow{position:absolute;inset:-10px;border-radius:20px;pointer-events:none;opacity:0;transition:opacity .2s;box-shadow:0 0 40px 10px rgba(255,211,77,.45)}
+.box-glow.on{opacity:1}
+.egg-title{font-family:"Russo One",sans-serif;font-size:22px;color:var(--gold)}
+.egg-sub{font-size:13px;color:#9fb3c8;max-width:280px;line-height:1.5}
+.food-btn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:74px;height:74px;border-radius:50%;background:#1f8f5f;border:3px solid #3ecf8e;display:flex;align-items:center;justify-content:center;font-size:34px;opacity:.55;transition:opacity .15s, transform .15s;cursor:pointer}
+.food-btn.on{opacity:1;transform:translate(-50%,-50%) scale(1.12);box-shadow:0 0 22px rgba(62,207,142,.85)}
+.food-btn:active{transform:translate(-50%,-50%) scale(.92)}
+.find-list{display:flex;flex-wrap:wrap;gap:6px}
+.find{background:#12202e;border-radius:8px;padding:6px 8px;font-size:11px;display:flex;gap:4px;align-items:center}
+.chat-log{display:flex;flex-direction:column;gap:6px;max-height:30vh;overflow-y:auto;padding:4px;background:#0f1d2b;border-radius:10px}
+.chat-msg{max-width:85%;padding:6px 10px;border-radius:10px;font-size:12px;line-height:1.4}
+.chat-msg.me{align-self:flex-end;background:#1c6fd1}
+.chat-msg.pet{align-self:flex-start;background:#243646;color:#d6e8f7}
+.chat-input{display:flex;gap:6px}
+.chat-input input{flex:1;min-width:0;background:#0f1d2b;border:1px solid #24405a;border-radius:8px;color:#e6edf3;padding:8px 10px;font-size:13px}
+.chat-input button{padding:8px 12px;min-height:38px}
+</style>
+</head>
+<body>
+
+<div class="egg-screen hidden" id="eggScreen">
+  <div class="egg-title" id="eggTitle">Твоя коробка</div>
+  <div class="egg-svg" id="egg" onclick="tapEgg()">
+    <svg viewBox="0 0 160 160" width="140" height="140">
+      <defs>
+        <linearGradient id="boxGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#ffd34d"/>
+          <stop offset="55%" stop-color="#e59a2f"/>
+          <stop offset="100%" stop-color="#8a4b12"/>
+        </linearGradient>
+        <linearGradient id="boxLid" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#fff0a8"/>
+          <stop offset="100%" stop-color="#d97f1a"/>
+        </linearGradient>
+      </defs>
+      <rect x="30" y="60" width="100" height="80" rx="8" fill="url(#boxGrad)" stroke="#5a3f12" stroke-width="3"/>
+      <rect x="22" y="46" width="116" height="22" rx="6" fill="url(#boxLid)" stroke="#5a3f12" stroke-width="3"/>
+      <rect x="74" y="46" width="12" height="94" fill="#c1202b" opacity=".85"/>
+      <rect x="30" y="92" width="100" height="10" fill="#c1202b" opacity=".85"/>
+      <text x="80" y="118" text-anchor="middle" font-family="Russo One, sans-serif" font-size="44" fill="#fff" opacity=".95" style="filter:drop-shadow(0 3px 0 rgba(0,0,0,.35))">?</text>
+      <path d="M40 66 Q50 60 62 66" stroke="#fff" stroke-width="3" fill="none" opacity=".45" stroke-linecap="round"/>
+      <path id="crack1" d="M60 60 L70 72 L64 82" stroke="#5a3f12" stroke-width="3" fill="none" opacity="0"/>
+      <path id="crack2" d="M100 60 L92 74 L102 84" stroke="#5a3f12" stroke-width="3" fill="none" opacity="0"/>
+      <path id="crack3" d="M80 108 L90 116 L82 126" stroke="#5a3f12" stroke-width="3" fill="none" opacity="0"/>
+    </svg>
+    <div class="box-glow" id="boxGlow"></div>
+  </div>
+  <div class="egg-sub" id="eggSub">Нажимай на коробку, чтобы открыть котёнка<br>Осталось: <b id="tapsLeft">5</b></div>
+</div>
+
+<div class="app">
+  <header>
+    <div class="avatar" id="av">📦</div>
+    <div>
+      <div class="title">Котёнок в кармане</div>
+      <div class="sub" id="stage">Стадия: коробка</div>
+    </div>
+    <div class="coins" id="coins">🪙 120</div>
+  </header>
+
+  <div class="pet-wrap" id="petWrap">
+    <div class="room-glow"></div>
+    <div class="room-decor" id="roomDecor"></div>
+    <div class="pet-svg" id="pet"></div>
+    <div class="lvl" id="lvl">Ур. 1 · Опыт 0/50</div>
+    <div class="bars">
+      <div class="bar"><div class="lbl"><span>Сытость</span><b id="v-sat">80</b></div><div class="track"><div class="fill f-sat" id="b-sat"></div></div></div>
+      <div class="bar"><div class="lbl"><span>Настроение</span><b id="v-mood">70</b></div><div class="track"><div class="fill f-mood" id="b-mood"></div></div></div>
+      <div class="bar"><div class="lbl"><span>Энергия</span><b id="v-energy">60</b></div><div class="track"><div class="fill f-energy" id="b-energy"></div></div></div>
+      <div class="bar"><div class="lbl"><span>Здоровье</span><b id="v-health">100</b></div><div class="track"><div class="fill f-health" id="b-health"></div></div></div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="green" onclick="feed()">🥣<br>Кормить</button>
+    <button class="blue" onclick="play()">🎣<br>Играть</button>
+    <button class="gray" onclick="sleep()">😴<br>Спать</button>
+    <button class="red" onclick="heal()">💊<br>Лечить</button>
+  </div>
+
+  <div class="tabs">
+    <button class="gray" onclick="tab('shop')">🛒 Магазин</button>
+    <button class="gray" onclick="tab('tasks')">📋 Задания</button>
+    <button class="gray" onclick="tab('mini')">🎮 Мини-игры</button>
+    <button class="gray" onclick="tab('room')">🏠 Комната</button>
+    <button class="gray" onclick="tab('chat')">💬 Чат</button>
+  </div>
+
+  <div class="panel" id="panel-shop"></div>
+  <div class="panel" id="panel-tasks"></div>
+  <div class="panel" id="panel-mini">
+    <div class="item">
+      <div class="ic">🐭</div>
+      <div class="nm"><b>Поймай мышку</b><br>10 секунд. Лови мышей — растёт настроение и опыт.</div>
+      <button class="blue" onclick="startMini('catch')">Играть</button>
+    </div>
+    <div class="item">
+      <div class="ic">🥣</div>
+      <div class="nm"><b>Покорми вовремя</b><br>Лови момент, когда миска загорается — сытость растёт.</div>
+      <button class="green" onclick="startMini('feed')">Играть</button>
+    </div>
+  </div>
+  <div class="panel" id="panel-room"></div>
+  <div class="panel" id="panel-chat">
+    <div id="chatLog" class="chat-log"></div>
+    <div class="chat-input">
+      <input id="chatInput" placeholder="Спроси питомца..." autocomplete="off" onkeydown="if(event.key==='Enter')sendChat()">
+      <button class="blue" onclick="sendChat()">Отправить</button>
+    </div>
+  </div>
+</div>
+
+<div class="mini" id="mini">
+  <h2 id="m-title">Поймай мышку</h2>
+  <div class="top">
+    <span>Время: <b id="m-time">10</b></span>
+    <span>Счёт: <b id="m-score">0</b></span>
+  </div>
+  <div class="area" id="m-area"></div>
+  <button class="gray" onclick="endMini()">Выйти</button>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const GROQ_KEY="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";
+let S=JSON.parse(localStorage.getItem("tama")||"null");
+if(!S){
+  S={coins:120,exp:0,level:1,sat:80,mood:70,energy:60,health:100,hatched:false,taps:0,
+     day:new Date().toISOString().slice(0,10),
+     tasks:{feed:0,play:0,mini:0,claim:0},shop:{food:2,med:1,ball:1},
+     rhythm:{visits:0,night:0,morning:0,dayT:0,evening:0},
+     room:{window:true,rug:false,bowl:true,toy:false,shelf:false},
+     finds:[]};
+}
+function save(){localStorage.setItem("tama",JSON.stringify(S))}
+function toast(t){const e=document.createElement("div");e.className="toast";e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2000)}
+function clamp(v){return Math.max(0,Math.min(100,v))}
+
+function partOfDay(){
+  const h=new Date().getHours();
+  if(h>=5&&h<11)return"morning";
+  if(h>=11&&h<17)return"day";
+  if(h>=17&&h<22)return"evening";
+  return"night";
+}
+function rhythmBonus(){
+  const p=partOfDay(),r=S.rhythm;
+  if(r.night>r.morning+2&&p==="night")return{mood:5,sat:-2,label:"ночной кот"};
+  if(r.morning>r.night+2&&p==="morning")return{mood:5,sat:-2,label:"утренний кот"};
+  return{mood:0,sat:0,label:"обычный кот"};
+}
+
+const FINDS_DAY=["🌿 лист","🪶 перо","🍂 листок"];
+const FINDS_NIGHT=["⭐ звёздочка","🌙 лунный камень","🦉 пёрышко"];
+const FINDS_RAIN=["☔ зонтик","💧 капля","🍄 грибочек"];
+function tryFind(){
+  const h=new Date().getHours();
+  const pool=h>=22||h<6?FINDS_NIGHT:Math.random()<.25?FINDS_RAIN:FINDS_DAY;
+  const item=pool[Math.floor(Math.random()*pool.length)];
+  if(S.finds.includes(item))return;
+  S.finds.push(item);
+  toast("Питомец принёс: "+item);
+  save();
+}
+
+function stage(){
+  if(!S.hatched)return{name:"коробка",emoji:"📦",stage:0};
+  if(S.level<3)return{name:"котёнок",emoji:"🐱",stage:1};
+  if(S.level<6)return{name:"подросток",emoji:"🐈",stage:2};
+  if(S.level<10)return{name:"взрослый кот",emoji:"🐈‍⬛",stage:3};
+  return{name:"легендарный кот",emoji:"🐯",stage:4};
+}
+
+function catSVG(st){
+  const sizes=[0,100,120,140,160];
+  const size=sizes[st.stage]||100;
+  const furDark="#3a2414";
+  const furLight="#c98a3c";
+  const eyeCol=st.stage>=3?"#7dff9a":"#e6a532";
+  const earIn="#b86a5a";
+  return `<svg viewBox="0 0 200 240" width="${size}" height="${size*1.2}">
+    <defs>
+      <radialGradient id="bodyGrad" cx="45%" cy="30%" r="75%">
+        <stop offset="0%" stop-color="${furLight}"/>
+        <stop offset="55%" stop-color="#7a4a22"/>
+        <stop offset="100%" stop-color="${furDark}"/>
+      </radialGradient>
+      <radialGradient id="headGrad" cx="50%" cy="35%" r="70%">
+        <stop offset="0%" stop-color="#8a5528"/>
+        <stop offset="100%" stop-color="${furDark}"/>
+      </radialGradient>
+      <radialGradient id="eyeGrad" cx="40%" cy="35%" r="65%">
+        <stop offset="0%" stop-color="#ffe07a"/>
+        <stop offset="100%" stop-color="${eyeCol}"/>
+      </radialGradient>
+    </defs>
+
+    <!-- хвост кольцом -->
+    <path d="M40 205 Q18 210 16 195 Q14 178 32 176 Q54 174 58 196 Q60 215 42 218 Q26 220 24 206"
+      fill="none" stroke="${furDark}" stroke-width="16" stroke-linecap="round"/>
+    <path d="M40 205 Q18 210 16 195 Q14 178 32 176 Q54 174 58 196 Q60 215 42 218 Q26 220 24 206"
+      fill="none" stroke="${furLight}" stroke-width="6" stroke-linecap="round" stroke-dasharray="4 14" opacity=".7"/>
+
+    <!-- тело -->
+    <path d="M62 210 Q52 168 62 138 Q72 108 100 108 Q128 108 138 138 Q148 168 138 210 Z"
+      fill="url(#bodyGrad)" stroke="#1a0f05" stroke-width="3"/>
+    <!-- грудка светлая -->
+    <path d="M84 140 Q100 128 116 140 Q118 170 100 180 Q82 170 84 140 Z"
+      fill="${furLight}" opacity=".55"/>
+
+    <!-- лапы -->
+    <ellipse cx="80" cy="214" rx="18" ry="9" fill="${furDark}" stroke="#1a0f05" stroke-width="2"/>
+    <ellipse cx="120" cy="214" rx="18" ry="9" fill="${furDark}" stroke="#1a0f05" stroke-width="2"/>
+    <path d="M72 214 v6 M80 214 v6 M88 214 v6 M112 214 v6 M120 214 v6 M128 214 v6"
+      stroke="#1a0f05" stroke-width="1.5" opacity=".6"/>
+
+    <!-- уши -->
+    <path d="M68 70 L58 28 L92 58 Z" fill="${furDark}" stroke="#1a0f05" stroke-width="3"/>
+    <path d="M132 70 L142 28 L108 58 Z" fill="${furDark}" stroke="#1a0f05" stroke-width="3"/>
+    <path d="M70 66 L63 40 L86 58 Z" fill="${earIn}" opacity=".85"/>
+    <path d="M130 66 L137 40 L114 58 Z" fill="${earIn}" opacity=".85"/>
+
+    <!-- голова -->
+    <ellipse cx="100" cy="84" rx="46" ry="40" fill="url(#headGrad)" stroke="#1a0f05" stroke-width="3"/>
+
+    <!-- пятна на морде -->
+    <path d="M56 78 Q70 60 88 72 Q78 88 60 92 Q54 88 56 78 Z" fill="${furLight}" opacity=".75"/>
+    <path d="M144 82 Q134 64 116 72 Q124 88 140 94 Q146 90 144 82 Z" fill="${furLight}" opacity=".55"/>
+    <path d="M96 58 Q104 54 110 60 Q106 68 98 66 Q94 62 96 58 Z" fill="${furLight}" opacity=".45"/>
+
+    <!-- глаза -->
+    <ellipse cx="78" cy="84" rx="11" ry="12" fill="url(#eyeGrad)" stroke="#1a0f05" stroke-width="2"/>
+    <ellipse cx="122" cy="84" rx="11" ry="12" fill="url(#eyeGrad)" stroke="#1a0f05" stroke-width="2"/>
+    <ellipse cx="78" cy="84" rx="4" ry="9" fill="#1a0f05"/>
+    <ellipse cx="122" cy="84" rx="4" ry="9" fill="#1a0f05"/>
+    <circle cx="74" cy="79" r="2.5" fill="#fff"/>
+    <circle cx="118" cy="79" r="2.5" fill="#fff"/>
+
+    <!-- нос и рот -->
+    <path d="M96 100 Q100 105 104 100 L100 96 Z" fill="#e88aa0"/>
+    <path d="M100 105 Q94 112 88 108 M100 105 Q106 112 112 108" stroke="#1a0f05" stroke-width="2" fill="none" stroke-linecap="round"/>
+
+    <!-- усы -->
+    <path d="M62 98 L38 94 M62 104 L40 106 M138 98 L162 94 M138 104 L160 106"
+      stroke="#f4e6d0" stroke-width="1.5" opacity=".7" stroke-linecap="round"/>
+
+    <!-- полоски на теле -->
+    <path d="M84 132 Q92 142 88 154 M112 132 Q106 142 110 154"
+      stroke="${furDark}" stroke-width="2.5" fill="none" opacity=".45" stroke-linecap="round"/>
+
+    ${st.stage>=4?`<path d="M70 62 L58 48 M130 62 L142 48" stroke="#ffd34d" stroke-width="3" stroke-linecap="round"/>`:''}
+  </svg>`;
+}
+
+function checkHatch(){
+  if(!S.hatched){
+    $("eggScreen").classList.remove("hidden");
+    $("tapsLeft").textContent=Math.max(0,5-(S.taps||0));
+    if(S.taps>=2)$("crack1").style.opacity=1;
+    if(S.taps>=3)$("crack2").style.opacity=1;
+    if(S.taps>=4){$("crack3").style.opacity=1;$("boxGlow").classList.add("on")}
+  }else{
+    $("eggScreen").classList.add("hidden");
+  }
+}
+
+function tapEgg(){
+  const egg=$("egg");
+  S.taps=(S.taps||0)+1;
+  egg.classList.remove("shake");void egg.offsetWidth;egg.classList.add("shake");
+  const left=Math.max(0,5-S.taps);
+  $("tapsLeft").textContent=left;
+  if(S.taps>=2)$("crack1").style.opacity=1;
+  if(S.taps>=3)$("crack2").style.opacity=1;
+  if(S.taps>=4){$("crack3").style.opacity=1;$("boxGlow").classList.add("on")}
+  if(S.taps>=5)hatch();
+  save();
+}
+
+function hatch(){
+  const scr=$("eggScreen");
+  $("eggTitle").textContent="Открылся!";
+  $("eggSub").textContent="Знакомься, это твой котёнок 🐱";
+  $("egg").innerHTML=`
+    <svg viewBox="0 0 160 160" width="140" height="140">
+      <rect x="30" y="60" width="100" height="80" rx="8" fill="#3a2a12" stroke="#5a3f12" stroke-width="3"/>
+      <rect x="22" y="46" width="116" height="22" rx="6" fill="#5a3f12" stroke="#3a2a12" stroke-width="3"/>
+      <path d="M60 60 L70 72 L64 82" stroke="#1a0f05" stroke-width="3" fill="none"/>
+      <path d="M100 60 L92 74 L102 84" stroke="#1a0f05" stroke-width="3" fill="none"/>
+      <path d="M80 108 L90 116 L82 126" stroke="#1a0f05" stroke-width="3" fill="none"/>
+    </svg>`;
+  S.hatched=true;
+  save();
+  setTimeout(()=>{scr.classList.add("hidden");render();},900);
+}
+
+function renderDecor(){
+  const r=S.room||{};
+  const box=$("roomDecor");
+  let html="";
+  if(r.window)html+='<div class="d window">🪟</div>';
+  if(r.rug)html+='<div class="d rug">🟫</div>';
+  if(r.bowl)html+='<div class="d bowl">🥣</div>';
+  if(r.toy)html+='<div class="d toy">🧸</div>';
+  if(r.shelf)html+='<div class="d shelf">🪴</div>';
+  box.innerHTML=html;
+}
+
+function render(){
+  checkHatch();
+  const st=stage();
+  $("av").textContent=st.emoji;
+  $("stage").textContent="Стадия: "+st.name;
+  $("lvl").textContent=`Ур. ${S.level} · Опыт ${S.exp}/${S.level*50}`;
+  $("coins").textContent="🪙 "+S.coins;
+  [["sat","sat"],["mood","mood"],["energy","energy"],["health","health"]].forEach(([k,v])=>{
+    $("v-"+v).textContent=Math.round(S[k]);
+    $("b-"+v).style.width=clamp(S[k])+"%";
+  });
+  $("pet").innerHTML=catSVG(st);
+  renderDecor();
+  renderShop();renderTasks();renderRoom();
+}
+
+function addExp(n){
+  S.exp+=n;
+  while(S.exp>=S.level*50){S.exp-=S.level*50;S.level++;toast("Новый уровень! "+stage().emoji)}
+  save();render();
+}
+
+function animate(cls="bounce"){
+  const p=$("pet");
+  p.classList.remove("bounce","happy","sleep");
+  void p.offsetWidth;
+  p.classList.add(cls);
+  setTimeout(()=>p.classList.remove(cls),700);
+}
+
+function feed(){
+  if(!S.hatched){toast("Сначала открой коробку");return}
+  if(S.shop.food<=0){toast("Нет корма. Купи в магазине.");return}
+  S.shop.food--;S.sat=clamp(S.sat+25);S.mood=clamp(S.mood+5);S.health=clamp(S.health+3);
+  if(S.room&&S.room.bowl)S.sat=clamp(S.sat+5);
+  S.tasks.feed=(S.tasks.feed||0)+1;
+  addExp(6);animate("happy");toast("Котёнок поел из миски 🥣");save();render();
+}
+function play(){
+  if(!S.hatched){toast("Сначала открой коробку");return}
+  if(S.energy<10){toast("Слишком мало энергии");return}
+  S.energy=clamp(S.energy-10);S.mood=clamp(S.mood+20);S.sat=clamp(S.sat-5);
+  if(S.room&&S.room.toy)S.mood=clamp(S.mood+5);
+  S.tasks.play=(S.tasks.play||0)+1;
+  addExp(10);animate("happy");toast("Поиграли с удочкой 🎣");save();render();
+}
+function sleep(){
+  if(!S.hatched){toast("Сначала открой коробку");return}
+  S.energy=clamp(S.energy+35);S.sat=clamp(S.sat-10);S.mood=clamp(S.mood+5);
+  if(S.room&&S.room.rug)S.energy=clamp(S.energy+5);
+  addExp(8);animate("sleep");toast("Котёнок поспал 😴");save();render();
+}
+function heal(){
+  if(!S.hatched){toast("Сначала открой коробку");return}
+  if(S.shop.med<=0){toast("Нет лекарств");return}
+  if(S.health>=100){toast("Здоровье в порядке");return}
+  S.shop.med--;S.health=clamp(S.health+40);addExp(5);animate("happy");toast("Лечение прошло успешно 💊");save();render();
+}
+
+function tab(name){
+  ["shop","tasks","mini","room","chat"].forEach(n=>$("panel-"+n).classList.toggle("on",n===name));
+}
+
+function renderShop(){
+  const p=$("panel-shop");
+  p.innerHTML=`
+    <div class="item"><div class="ic">🥣</div><div class="nm">Миска с кормом (осталось: ${S.shop.food})</div><button class="green" onclick="buy('food',15)">15 🪙</button></div>
+    <div class="item"><div class="ic">💊</div><div class="nm">Лекарство (осталось: ${S.shop.med})</div><button class="green" onclick="buy('med',25)">25 🪙</button></div>
+    <div class="item"><div class="ic">🎣</div><div class="nm">Удочка с мышкой (осталось: ${S.shop.ball})</div><button class="green" onclick="buy('ball',20)">20 🪙</button></div>
+  `;
+}
+function buy(k,price){
+  if(S.coins<price){toast("Не хватает монет");return}
+  S.coins-=price;S.shop[k]=(S.shop[k]||0)+1;save();render();toast("Куплено!");
+}
+
+function renderTasks(){
+  const p=$("panel-tasks");
+  const list=[
+    {k:"feed",need:3,title:"Покорми 3 раза",reward:20},
+    {k:"play",need:2,title:"Поиграй 2 раза",reward:25},
+    {k:"mini",need:1,title:"Сыграй в мини-игру",reward:30},
+  ];
+  p.innerHTML=list.map(t=>{
+    const cur=Math.min(S.tasks[t.k]||0,t.need);
+    const done=cur>=t.need;
+    const claimed=S.tasks["_"+t.k];
+    return `<div class="item"><div class="ic">${claimed?"✅":done?"🎁":"📋"}</div><div class="nm">${t.title} (${cur}/${t.need})</div><button class="${claimed?"gray":done?"blue":"gray"}" onclick="claim('${t.k}',${t.need},${t.reward})">${claimed?"Забрано":done?"Забрать":"Ждём"}</button></div>`;
+  }).join("");
+}
+function claim(k,need,reward){
+  if((S.tasks[k]||0)<need){toast("Ещё не выполнено");return}
+  if(S.tasks["_"+k]){toast("Уже забрано");return}
+  S.tasks["_"+k]=1;S.coins+=reward;save();render();toast("+"+reward+" 🪙");
+}
+
+let mini=null;
+function startMini(kind){
+  $("mini").classList.add("on");
+  const area=$("m-area");area.innerHTML="";
+  $("m-score").textContent=0;
+  if(kind==="catch"){
+    $("m-title").textContent="Поймай мышку";
+    let score=0,time=10;
+    $("m-time").textContent=time;
+    const spawn=()=>{
+      const b=document.createElement("div");b.className="ball";b.textContent="🐭";
+      b.style.left=(10+Math.random()*70)+"%";b.style.top="-30px";
+      const speed=1.6+Math.random()*1.2;let y=-30;
+      const tick=()=>{if(!mini)return;y+=speed;b.style.top=y+"px";if(y>area.clientHeight){b.remove();return}requestAnimationFrame(tick)};
+      b.onclick=()=>{score++;$("m-score").textContent=score;b.remove()};
+      area.appendChild(b);requestAnimationFrame(tick);
+    };
+    const spawnTimer=setInterval(spawn,600);
+    const timeTimer=setInterval(()=>{time--;$("m-time").textContent=time;if(time<=0)endMini("catch",score)},1000);
+    mini={kind,spawnTimer,timeTimer};
+  }else{
+    $("m-title").textContent="Покорми вовремя";
+    let score=0,time=10;
+    $("m-time").textContent=time;
+    const btn=document.createElement("div");
+    btn.className="food-btn";btn.textContent="🥣";
+    area.appendChild(btn);
+    const flash=()=>{
+      if(!mini)return;
+      btn.classList.add("on");
+      const off=setTimeout(()=>btn.classList.remove("on"),700);
+      btn._off=off;
+    };
+    const loop=setInterval(flash,1300);
+    btn.onclick=()=>{
+      if(!btn.classList.contains("on")){btn.classList.remove("on");return}
+      score++;$("m-score").textContent=score;
+      btn.classList.remove("on");
+    };
+    const timeTimer=setInterval(()=>{time--;$("m-time").textContent=time;if(time<=0)endMini("feed",score)},1000);
+    mini={kind,loop,timeTimer,btn};
+  }
+}
+function endMini(kind,score){
+  if(!mini)return;
+  if(mini.kind==="catch"){clearInterval(mini.spawnTimer);clearInterval(mini.timeTimer)}
+  else{clearInterval(mini.loop);clearInterval(mini.timeTimer);if(mini.btn&&mini.btn._off)clearTimeout(mini.btn._off)}
+  mini=null;
+  $("mini").classList.remove("on");
+  $("m-area").innerHTML="";
+  if(score<=0)return;
+
+  if(kind==="catch"){
+    const coins=score*3, mood=Math.min(20,score*2), exp=score*2;
+    S.coins+=coins;S.mood=clamp(S.mood+mood);S.energy=clamp(S.energy-5);
+    S.tasks.mini=(S.tasks.mini||0)+1;
+    addExp(exp);save();render();
+    toast(`Поймал ${score} мышей: +${coins} 🪙, +${mood} настроения`);
+  }else{
+    const sat=Math.min(25,score*4), coins=score*2, exp=score;
+    S.coins+=coins;S.sat=clamp(S.sat+sat);
+    S.tasks.mini=(S.tasks.mini||0)+1;
+    addExp(exp);save();render();
+    toast(`Покормил ${score} раз: +${sat} сытости, +${coins} 🪙`);
+  }
+  animate("happy");
+}
+
+function renderRoom(){
+  const p=$("panel-room");
+  const r=S.room||{};
+  const items=[
+    {k:"window",i:"🪟",n:"Окно",d:"+5 к настроению при пробуждении"},
+    {k:"rug",i:"🟫",n:"Коврик",d:"+5 к энергии при сне"},
+    {k:"bowl",i:"🥣",n:"Миска",d:"+5 к сытости при кормлении"},
+    {k:"toy",i:"🧸",n:"Игрушка",d:"+5 к настроению при игре"},
+    {k:"shelf",i:"🪴",n:"Полка с растением",d:"+2 к здоровью каждые 5 минут"},
+  ];
+  let html="";
+  items.forEach(it=>{
+    const on=r[it.k];
+    html+=`<div class="item"><div class="ic">${it.i}</div><div class="nm"><b>${it.n}</b><br>${it.d}</div><button class="${on?"green":"gray"}" onclick="toggleRoom('${it.k}')">${on?"Вкл":"Выкл"}</button></div>`;
+  });
+  html+=`<div class="item"><div class="ic">🔎</div><div class="nm"><b>Находки</b><br>${(S.finds||[]).length?S.finds.map(f=>'<span class="find">'+f+'</span>').join(" "):"Пока пусто"}</div></div>`;
+  p.innerHTML=html;
+}
+function toggleRoom(k){
+  if(!S.room)S.room={};
+  S.room[k]=!S.room[k];
+  save();render();toast(S.room[k]?"Включено":"Выключено");
+}
+
+/* ===== ЧАТ С ПИТОМЦЕМ ===== */
+function addChat(text,who="pet"){
+  const log=$("chatLog");
+  if(!log)return;
+  const d=document.createElement("div");
+  d.className="chat-msg "+who;
+  d.textContent=text;
+  log.appendChild(d);
+  log.scrollTop=log.scrollHeight;
+}
+
+function petMoodWord(){
+  if(S.health<30)return"мне нехорошо";
+  if(S.sat<25)return"я голоден";
+  if(S.energy<25)return"я устал";
+  if(S.mood<30)return"мне грустно";
+  if(S.mood>75)return"мне весело";
+  return"у меня всё нормально";
+}
+
+function localAnswer(q){
+  const t=q.toLowerCase().trim();
+  if(!S.hatched)return"Сначала открой коробку, я ещё не вылупился!";
+  if(/привет|здравствуй|хай|ку|доброе утро|добрый день|добрый вечер/.test(t))
+    return"Привет-привет! Я " + stage().name + " и " + petMoodWord() + ".";
+  if(/как дела|как ты|как настроение|что нового/.test(t))
+    return"Сейчас: сытость "+Math.round(S.sat)+", настроение "+Math.round(S.mood)+", энергия "+Math.round(S.energy)+", здоровье "+Math.round(S.health)+". " + petMoodWord() + ".";
+  if(/есть|кушать|голод|корм|покорми/.test(t))
+    return"Покорми меня, пожалуйста 🥣. Сытость сейчас "+Math.round(S.sat)+".";
+  if(/спать|сон|устал|энергия/.test(t))
+    return"Я бы поспал 😴. Энергия "+Math.round(S.energy)+".";
+  if(/играть|поиграй|скучно|игра/.test(t))
+    return"Давай поиграем с удочкой 🎣! Настроение "+Math.round(S.mood)+".";
+  if(/лечить|болит|здоровье|болеешь/.test(t))
+    return"Здоровье "+Math.round(S.health)+". Если меньше 100 — дай лекарство 💊.";
+  if(/спасибо|благодарю/.test(t))
+    return"Пожалуйста! 🐾";
+  if(/люб|обожаю|нрав/.test(t))
+    return"И я тебя люблю! Ты лучший хозяин.";
+  if(/что ты умеешь|что делать|помощь|помоги/.test(t))
+    return"Я умею: есть, играть, спать, лечиться, играть в мини-игры и сидеть в комнате. Спроси про моё настроение или что я принёс.";
+  if(/принёс|нашёл|находк/.test(t))
+    return (S.finds||[]).length ? "Я принёс: "+S.finds.join(", ")+"." : "Пока ничего не принёс. Заходи в разное время суток!";
+  if(/время|сколько|час/.test(t)) {
+    const h=new Date().getHours();
+    return "Сейчас "+h+":00, а для меня это "+partOfDay()+".";
+  }
+  if(/погода|дождь|снег|солнце/.test(t))
+    return"Погоду я не вижу, но по ощущениям — "+petMoodWord()+".";
+  if(/уровень|опыт|эволюция|расти/.test(t))
+    return"Ур. "+S.level+", опыт "+S.exp+"/"+(S.level*50)+". Следующая стадия — на уровне "+(S.level<3?3:S.level<6?6:S.level<10?10:99)+".";
+  if(/деньги|монет|монеты|богат/.test(t))
+    return"У тебя "+S.coins+" 🪙. Хватит на рыбку и лекарство.";
+  if(/ты кто|кто ты|что ты/.test(t))
+    return"Я твой питомец, " + stage().name + ". И я очень рад, что ты заботишься обо мне.";
+  if(/тупой|глупый|плохой|дурак/.test(t))
+    return"Мне грустно от таких слов... 😿";
+  if(/молодец|умница|хороший|лучший/.test(t))
+    return"Спасибо! Ты тоже замечательный. 🐱";
+  if(/случай|рандом|шутк|анекдот/.test(t)) {
+    const jokes=[
+      "Почему коты не играют в шахматы? Потому что они слишком заняты игрой с мышкой.",
+      "Я хотел стать программистом, но запутался в клубках.",
+      "Учёные говорят, коты спят 16 часов. Я говорю — это тренировка.",
+    ];
+    return jokes[Math.floor(Math.random()*jokes.length)];
+  }
+  return"Я пока не понял вопрос. Спроси что-нибудь простыми словами — например, «как дела», «что ты умеешь», «что принёс».";
+}
+
+async function answerPet(q){
+  if(!S.hatched)return"Сначала открой коробку, я ещё не вылупился!";
+  if(!GROQ_KEY)return localAnswer(q);
+
+  const prompt = `Ты — котёнок-питомец в игре. Твоё настроение: ${petMoodWord()}. Сытость: ${Math.round(S.sat)}, Энергия: ${Math.round(S.energy)}, Здоровье: ${Math.round(S.health)}.
+Ответь на вопрос хозяина коротко (1-2 предложения), мило и по-кошачьи: "${q}"`;
+
+  try{
+    const r=await fetch("https://api.groq.com/openai/v1/chat/completions",{
+      method:"POST",
+      headers:{"Authorization":"Bearer "+GROQ_KEY,"Content-Type":"application/json"},
+      body:JSON.stringify({
+        model:"openai/gpt-oss-20b",
+        messages:[{role:"user",content:prompt}],
+        max_tokens:1024,
+        reasoning_effort:"low",
+        temperature:0.8
+      })
+    });
+    const data=await r.json();
+    const ans=data.choices?.[0]?.message?.content?.trim();
+    return ans ? ans : localAnswer(q);
+  }catch(e){
+    return localAnswer(q);
+  }
+}
+
+function sendChat(){
+  const inp=$("chatInput");
+  if(!inp)return;
+  const text=inp.value.trim();
+  if(!text)return;
+  addChat(text,"me");
+  inp.value="";
+  setTimeout(async()=>{
+    const ans=await answerPet(text);
+    addChat(ans,"pet");
+  },350);
+}
+
+/* тик: ритм, находки, деградация */
+setInterval(()=>{
+  if(!S||!S.hatched)return;
+  const rb=rhythmBonus();
+  S.sat=clamp(S.sat-0.6+rb.sat*0.1);S.mood=clamp(S.mood-0.4+rb.mood*0.1);S.energy=clamp(S.energy+0.3);
+  if(S.sat<10)S.health=clamp(S.health-0.8);
+  if(S.room&&S.room.shelf)S.health=clamp(S.health+0.2);
+  save();render();
+},6000);
+
+/* при заходе: запоминаем ритм и иногда приносим находку */
+(function onVisit(){
+  if(!S.hatched)return;
+  const p=partOfDay();
+  S.rhythm[p]=(S.rhythm[p]||0)+1;
+  if(Math.random()<0.35)tryFind();
+  const rb=rhythmBonus();
+  if(rb.label!=="обычный кот")toast("Питомец: "+rb.label);
+  save();
+})();
+
+render();
+$("panel-shop").classList.add("on");
+</script>
+</body>
+</html>
