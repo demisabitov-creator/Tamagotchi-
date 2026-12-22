@@ -45,6 +45,35 @@ header{display:flex;gap:7px;align-items:center;padding:5px 8px 5px 5px;backgroun
 @media(max-height:650px){.panel#panel-pets,.panel#panel-adventure,.panel#panel-tasks,.panel#panel-shop{max-height:53%}.hero-menu{top:3px}}
 .panel-close-row{position:sticky;top:0;align-self:stretch;display:flex;justify-content:flex-end;align-items:center;min-height:26px;flex-shrink:0;z-index:8;background:linear-gradient(180deg,#fff5e3 60%,#fff5e300);margin-bottom:-2px}.panel-close{min-width:30px;width:30px;height:26px;padding:0!important;line-height:1;font-size:22px;border-radius:12px;background:#edd1a8;color:#654331;box-shadow:none}.panel-close:focus-visible{outline:2px solid #9b7443}
 
+/* Personal pet: local photo import, optional touch contour */
+.photo-intro{font-size:clamp(12px,3.8vw,15px);padding:10px 16px;border:1px solid #fff3d4;border-radius:20px;background:#ffe5b8;color:#654026;box-shadow:0 3px 8px #2c2018aa;font-weight:800;max-width:100%}
+.egg-screen{overflow:auto}
+.photo-pet-entry{display:flex;align-items:center;gap:10px;flex-shrink:0;margin-top:8px;padding:10px;border:1px solid #cfa574;border-radius:14px;background:linear-gradient(140deg,#fff1d7,#f3d9b1);color:#674226}
+.photo-pet-entry>div{flex:1;min-width:0}.photo-pet-entry b{display:block;font-size:13px}.photo-pet-entry small{display:block;font-size:10px;line-height:1.35;color:#866343;margin:3px 0}
+.photo-pet-entry>img{width:63px;height:80px;object-fit:contain;flex:none}.photo-pet-entry .photo-paw{font-size:30px;width:50px;text-align:center;flex:none}
+.photo-pet-buttons{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}.photo-pet-buttons button{font-size:11px;padding:7px 10px;white-space:nowrap;min-height:33px}
+.pet-svg[data-stage-size="1"]{width:min(69%,300px);max-height:360px}.pet-svg[data-stage-size="2"]{width:min(74%,320px);max-height:385px}
+.pet-svg img.custom-pet-photo.full{border-radius:24px;object-fit:contain;max-height:100%;width:auto;max-width:100%;margin:0 auto}
+.pet-svg img.custom-pet-photo.cut{object-fit:contain}
+.avatar img.custom-pet-photo.full{object-fit:cover;border-radius:50%}
+.photo-editor[hidden],#photoTools[hidden],#photoReset[hidden]{display:none!important}
+.photo-editor{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-start;justify-content:center;overflow:auto;overscroll-behavior:contain;background:#38271edb;padding:12px 12px max(16px,env(safe-area-inset-bottom));color:#62412a}
+.photo-card{width:min(100%,440px);margin:auto 0;display:grid;gap:9px;padding:16px;background:linear-gradient(145deg,#fff2d6,#efd0a0);border:2px solid #fff4db;border-radius:20px;box-shadow:0 9px 35px #1a100c80}
+.photo-heading{display:flex;justify-content:space-between;align-items:center;gap:5px}.photo-heading h2{margin:0;font-size:22px}
+.photo-close{background:#e8c69d;color:#623b24;border:1px solid #bd9265;border-radius:12px;font-size:25px;line-height:1;min-width:34px;min-height:34px}
+.photo-card p{margin:0;font-size:12px;line-height:1.4}.photo-label{font-size:12px;font-weight:800}
+.photo-card input:not([type=file]){min-width:0;width:100%;min-height:42px;border:1px solid #c6a378;border-radius:11px;background:#fff8e9;font:inherit;font-size:16px;color:#513522;padding:9px;outline-color:#897a47}
+.photo-card button:not(.photo-close){min-height:39px;border:1px solid #ad8b59;border-radius:13px;padding:7px 10px;font:inherit;font-size:13px;font-weight:800;box-shadow:0 2px 3px #714a2b36;color:#5d3d21;background:#ffeccb}
+.photo-card .photo-file{background:#fff5da!important}
+.photo-card .photo-submit{background:linear-gradient(#98ab72,#6e864f)!important;color:#fff4d8!important;border-color:#6b814e!important;font-size:15px!important}
+.photo-card .photo-submit:disabled{opacity:.5;cursor:default}
+.photo-card .photo-cancel{min-height:35px!important;background:#f1ddbd!important}
+.photo-card .photo-mode-row{display:flex;gap:7px;margin:9px 0 6px}.photo-mode-row button{flex:1;min-width:0}.photo-mode-row button.chosen{background:#a2ad7b;color:#fff7e2;border-color:#78845b}
+.photo-preview{display:flex;justify-content:center;min-height:50px;max-height:40dvh;background:repeating-conic-gradient(#e4d7c0 0% 25%,#fff5df 0% 50%) 50% / 22px 22px;border:1px solid #c1a17a;border-radius:13px;overflow:hidden}
+.photo-preview canvas{display:block;max-width:100%;max-height:40dvh;width:auto;height:auto;object-fit:contain;border-radius:8px;touch-action:none;user-select:none;cursor:crosshair}
+.photo-hint,.photo-status{color:#75552f}.photo-status.error{color:#ac3227;font-weight:800}.photo-card .photo-reset{width:100%;margin-top:5px;min-height:34px!important}
+@media(max-height:650px){.photo-card{padding:10px;gap:6px}.photo-preview,.photo-preview canvas{max-height:30dvh}}
+
 </style>
 </head>
 <body>
@@ -77,6 +106,7 @@ header{display:flex;gap:7px;align-items:center;padding:5px 8px 5px 5px;backgroun
     <div class="box-glow" id="boxGlow"></div>
   </div>
   <div class="egg-sub" id="eggSub">Нажимай на коробку, чтобы открыть котёнка<br>Осталось: <b id="tapsLeft">5</b></div>
+  <button class="photo-intro" type="button" onclick="openPhotoEditor()">📷 У меня есть свой питомец</button>
 </div>
 
 <div class="app">
@@ -156,6 +186,23 @@ header{display:flex;gap:7px;align-items:center;padding:5px 8px 5px 5px;backgroun
   <button class="gray" onclick="endMini()">Выйти</button>
 </div>
 
+<section class="photo-editor" id="photoEditor" hidden role="dialog" aria-modal="true" aria-labelledby="photoTitle">
+  <div class="photo-card">
+    <div class="photo-heading"><h2 id="photoTitle">Мой питомец</h2><button class="photo-close" type="button" onclick="closePhotoEditor()" aria-label="Закрыть">×</button></div>
+    <p>Выбери фото любимца, назови его и посели в комнату. Всё остаётся на твоём устройстве.</p>
+    <label class="photo-label" for="customPetName">Имя питомца</label><input id="customPetName" maxlength="20" autocomplete="off" placeholder="Например, Мурка">
+    <button class="photo-file" type="button" onclick="document.getElementById('photoFile').click()">📷 Выбрать фотографию</button>
+    <input id="photoFile" type="file" accept="image/*" hidden onchange="handlePhotoFile(event)">
+    <p id="photoStatus" class="photo-status" role="status">Выбери JPG, PNG или другое фото из галереи.</p>
+    <div id="photoTools" hidden>
+      <div class="photo-preview"><canvas id="photoCanvas" width="1" height="1" aria-label="Предпросмотр фото; в режиме контура обведите питомца" ></canvas></div>
+      <div class="photo-mode-row"><button type="button" id="photoFull" onclick="choosePhotoMode('full')">Фото целиком</button><button type="button" id="photoCut" onclick="choosePhotoMode('cut')">Вырезать фон</button></div>
+      <p class="photo-hint" id="photoHint"></p><button class="photo-reset" type="button" id="photoReset" hidden onclick="resetPhotoContour()">Обвести заново</button>
+    </div>
+    <button class="photo-submit" id="photoApply" type="button" disabled onclick="saveCustomPhoto()">Поселить питомца</button>
+    <button class="photo-cancel" type="button" onclick="closePhotoEditor()">Отмена</button>
+  </div>
+</section>
 <script src="assets/room-art.js"></script>
 <script src="assets/pet-art.js"></script>
 <script>
@@ -166,12 +213,13 @@ function installArt(){
   document.querySelectorAll("img[data-asset]").forEach(img=>img.src=ART[img.dataset.asset]);
 }
 installArt();
-const GROQ_KEY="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";
+const GROQ_KEY=""; // External chat requires a server-side secret; local chat remains available.
 const BREEDS={
   tortie:{label:"Черепаховый",rarity:"Редкий",price:180,weight:28,name:"Тори",art:"cat"},
   ginger:{label:"Рыжий табби",rarity:"Обычный",price:120,weight:38,name:"Рыжик",art:"ginger"},
   silver:{label:"Серебристый",rarity:"Редкий",price:230,weight:24,name:"Дымок",art:"silver"},
-  white:{label:"Белоснежный",rarity:"Очень редкий",price:350,weight:10,name:"Снежок",art:"white"}
+  white:{label:"Белоснежный",rarity:"Очень редкий",price:350,weight:10,name:"Снежок",art:"white"},
+  custom:{label:"Свой питомец",rarity:"Личный",price:0,weight:0,name:"Мой питомец",art:"cat"}
 };
 const TRAITS={affection:{label:"Ласковый",detail:"+3 настроения при кормлении"},playful:{label:"Игрун",detail:"+5 настроения при игре"},sleepy:{label:"Соня",detail:"+8 энергии при сне"},explorer:{label:"Исследователь",detail:"−3 энергии на приключение"}};
 const FURNITURE={bed:{label:"Мягкая лежанка",icon:"bed",price:65,slot:"rug",detail:"+12 к энергии при сне вместо +5"},ceramic:{label:"Керамическая миска",icon:"ceramic",price:55,slot:"bowl",detail:"+10 к сытости вместо +5"},balltoy:{label:"Мячик с колокольчиком",icon:"balltoy",price:45,slot:"toy",detail:"+10 к настроению вместо +5"},lamp:{label:"Тёплый ночник",icon:"lamp",price:80,slot:"lamp",detail:"+4 к настроению после сна"}};
@@ -182,13 +230,14 @@ const DAILY=[{k:"feed",need:3,title:"Покорми 3 раза",reward:20},{k:"p
 function today(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
 function blankStats(){return {level:1,exp:0,sat:80,mood:70,energy:60,health:100}}
 function blankTasks(){return {feed:0,play:0,mini:0,trip:0,claim:0}}
-function defaults(){return {version:2,coins:120,...blankStats(),hatched:false,taps:0,day:today(),tasks:blankTasks(),shop:{food:2,med:1,ball:1},rhythm:{visits:0,night:0,morning:0,day:0,evening:0},room:{window:true,rug:false,bowl:true,toy:false,shelf:false,lamp:false},finds:[],shelfTicks:0,pets:{},activePet:null,furniture:{bed:false,ceramic:false,balltoy:false,lamp:false},adventure:null,lastTrip:null,trips:0,achievements:{},lifetime:{feed:0,play:0,mini:0},lastActive:Date.now()};}
+function defaults(){return {version:2,coins:120,...blankStats(),hatched:false,taps:0,day:today(),tasks:blankTasks(),shop:{food:2,med:1,ball:1},rhythm:{visits:0,night:0,morning:0,day:0,evening:0},room:{window:true,rug:false,bowl:true,toy:false,shelf:false,lamp:false},finds:[],shelfTicks:0,pets:{},activePet:null,customPhoto:null,furniture:{bed:false,ceramic:false,balltoy:false,lamp:false},adventure:null,lastTrip:null,trips:0,achievements:{},lifetime:{feed:0,play:0,mini:0},lastActive:Date.now()};}
 function nonnegative(v,fallback=0){return typeof v==="number"&&Number.isFinite(v)?Math.max(0,Math.floor(v)):fallback}
 function safeName(v,fallback){return typeof v==="string"?(v.trim().slice(0,20)||fallback):fallback}
 function validBreed(b){return typeof b==="string"&&Object.hasOwn(BREEDS,b)}
 function validTrait(t){return typeof t==="string"&&Object.hasOwn(TRAITS,t)}
 function randomTrait(){const keys=Object.keys(TRAITS);return keys[Math.floor(Math.random()*keys.length)]}
 function randomBreed(){let n=Math.random()*100;for(const [k,b] of Object.entries(BREEDS)){n-=b.weight;if(n<0)return k}return "tortie"}
+function validPhoto(v){return v&&typeof v.src==="string"&&v.src.length<=450000&&/^data:image\/(?:png|webp|jpeg);base64,[A-Za-z0-9+/=]+$/.test(v.src)&&["full","cut"].includes(v.mode)}
 function newPet(b,stats=blankStats(),name=BREEDS[b].name,trait=randomTrait()){
   const p={breed:b,name:safeName(name,BREEDS[b].name),trait:validTrait(trait)?trait:"affection"};
   for(const k of PET_STATS)p[k]=k==="level"?Math.max(1,nonnegative(stats[k],1)):k==="exp"?nonnegative(stats[k]):typeof stats[k]==="number"&&Number.isFinite(stats[k])?clamp(stats[k]):blankStats()[k];
@@ -211,7 +260,8 @@ function normalize(raw){
   for(const k of Object.keys(d.lifetime))d.lifetime[k]=Math.max(nonnegative(o.lifetime?.[k]),nonnegative(o.tasks?.[k]));
   if(o.achievements&&typeof o.achievements==="object")for(const k of ["firstTrip","collector","travel","grown","decorator","family","friend","allFinds"])if(o.achievements[k]===true)d.achievements[k]=true;
   if(d.hatched){
-    for(const k of Object.keys(BREEDS)){const p=o.pets?.[k];if(p&&typeof p==="object")d.pets[k]=newPet(k,p,p.name,p.trait)}
+    if(validPhoto(o.customPhoto))d.customPhoto={src:o.customPhoto.src,mode:o.customPhoto.mode,rev:nonnegative(o.customPhoto.rev,1)};
+    for(const k of Object.keys(BREEDS)){const p=o.pets?.[k];if(p&&typeof p==="object"&&(k!=="custom"||d.customPhoto))d.pets[k]=newPet(k,p,p.name,p.trait)}
     if(!Object.keys(d.pets).length)d.pets.tortie=newPet("tortie",d,"Котёнок","affection");
     d.activePet=validBreed(o.activePet)&&d.pets[o.activePet]?o.activePet:Object.keys(d.pets)[0];
     for(const k of PET_STATS)d[k]=d.pets[d.activePet][k];
@@ -226,7 +276,7 @@ try{S=normalize(JSON.parse(localStorage.getItem("tama")||"null"))}catch(e){S=def
 function activePet(){return S.pets[S.activePet]||null}
 function syncPet(){const p=activePet();if(p)for(const k of PET_STATS)p[k]=S[k]}
 function loadPet(b){S.activePet=b;const p=activePet();if(p)for(const k of PET_STATS)S[k]=p[k]}
-function save(){syncPet();S.lastActive=Date.now();try{localStorage.setItem("tama",JSON.stringify(S))}catch(e){if(!storageWarned){storageWarned=true;toast("Сохранение недоступно: прогресс хранится только до закрытия страницы")}}}
+function save(){syncPet();S.lastActive=Date.now();try{localStorage.setItem("tama",JSON.stringify(S));return true}catch(e){if(!storageWarned){storageWarned=true;toast("Сохранение недоступно: прогресс хранится только до закрытия страницы")}return false}}
 function resetDaily(){const day=today();if(S.day!==day){S.day=day;S.tasks=blankTasks();save();}}
 function applyOffline(now=Date.now()){
   if(!S.hatched)return 0;
@@ -278,7 +328,7 @@ function stage(){
 function assetIcon(name,alt=""){return `<img src="${ART[name]}" alt="${alt}" draggable="false">`}
 function catSVG(st){
   if(st.stage===0)return "";
-  return assetIcon(petArt(st.stage),st.name);
+  return petPicture(st.stage,S.activePet,st.name);
 }
 function checkHatch(){
   if(!S.hatched){
@@ -339,8 +389,9 @@ function render(){
   resetDaily();
   checkHatch();
   const st=stage();
-  const p=activePet(),key=`${S.activePet||"box"}:${st.stage}`;
-  if($("av").dataset.stage!==key){$("av").innerHTML=st.stage?assetIcon(petArt(st.stage),st.name):"📦";$("av").dataset.stage=key}
+  const p=activePet(),key=`${S.activePet||"box"}:${st.stage}:${S.activePet==="custom"?S.customPhoto?.rev||0:0}`;
+  $("pet").dataset.stageSize=String(st.stage);
+  if($("av").dataset.stage!==key){$("av").innerHTML=st.stage?petPicture(st.stage,S.activePet,st.name):"📦";$("av").dataset.stage=key}
   $("stage").textContent=p?`${p.name} · ${st.name} · ${BREEDS[p.breed].rarity}`:"Стадия: "+st.name;
   $("lvl").textContent=`Ур. ${S.level} · Опыт ${S.exp}/${S.level*50}`;
   $("coins").textContent=S.coins;
@@ -527,25 +578,30 @@ function toggleRoom(k){
 }
 
 function stageByLevel(level){return level<3?1:level<6?2:level<10?3:4}
+function petPicture(when,b=S.activePet,alt="Питомец"){
+  if(b==="custom"&&validPhoto(S.customPhoto))return `<img class="custom-pet-photo ${S.customPhoto.mode}" src="${S.customPhoto.src}" alt="${escapeHTML(alt)}" draggable="false">`;
+  return assetIcon(petArt(when,b),escapeHTML(alt));
+}
 function petArt(when,b=S.activePet){const breed=BREEDS[b]||BREEDS.tortie;return `${breed.art}-${when}`}
 function escapeHTML(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c])}
 function traitIs(t){return activePet()?.trait===t}
 function canCare(){if(!S.hatched){toast("Сначала открой коробку");return false}if(S.adventure){if(Date.now()>=S.adventure.end)finishAdventure();else{toast("Питомец в приключении");return false}}return true}
 function renderPets(){
  const p=$("panel-pets");const active=activePet();
- let html='<div class="section-title">Мои котята <small>'+Object.keys(S.pets).length+'/4</small></div>';
- if(active)html+=`<div class="pet-profile"><div>${assetIcon(petArt(stageByLevel(S.level)),"Питомец")}</div><div class="nm"><b>${escapeHTML(active.name)}</b><br><span class="rarity">${BREEDS[active.breed].rarity}</span><br>${BREEDS[active.breed].label} · Ур. ${S.level}<br><small>${TRAITS[active.trait].label}: ${TRAITS[active.trait].detail}</small></div></div><div class="rename-row"><input id="petName" maxlength="20" autocomplete="off" placeholder="Новое имя" aria-label="Имя котёнка"><button class="blue" onclick="renamePet()">Назвать</button></div>`;
+ let html='<div class="section-title">Мои котята <small>'+Object.keys(S.pets).filter(k=>k!=="custom").length+'/4 · '+(S.pets.custom?'Свой питомец ✓':'')+'</small></div>';
+ if(active)html+=`<div class="pet-profile"><div>${petPicture(stageByLevel(S.level),S.activePet,"Питомец")}</div><div class="nm"><b>${escapeHTML(active.name)}</b><br><span class="rarity">${BREEDS[active.breed].rarity}</span><br>${BREEDS[active.breed].label} · Ур. ${S.level}<br><small>${TRAITS[active.trait].label}: ${TRAITS[active.trait].detail}</small></div></div><div class="rename-row"><input id="petName" maxlength="20" autocomplete="off" placeholder="Новое имя" aria-label="Имя котёнка"><button class="blue" onclick="renamePet()">Назвать</button></div>`;
  html+='<div class="section-title small">Коллекция окрасов</div><div class="pet-grid">';
  for(const [k,b] of Object.entries(BREEDS)){
+  if(k==="custom")continue;
   const owned=S.pets[k],on=S.activePet===k;
   html+=`<div class="pet-card ${on?"selected":""}">${assetIcon(petArt(owned?stageByLevel(owned.level):1,k),b.label)}<b>${escapeHTML(owned?.name||b.label)}</b><small>${b.rarity}${owned?" · Ур. "+owned.level:""}</small><button class="${on?"green":"blue"}" ${on?'disabled':`onclick="${owned?`switchPet('${k}')`:`adoptPet('${k}')`}"`}>${on?"С тобой":owned?"Выбрать":b.price+" 🪙"}</button></div>`;
  }
- html+='</div><p class="panel-hint">У каждого котёнка свой характер, уровень и потребности. Остальные питомцы спокойно отдыхают, пока ты играешь с выбранным.</p>';
+ html+='</div>'+renderCustomPetCard()+'<p class="panel-hint">У каждого котёнка свой характер, уровень и потребности. Остальные питомцы спокойно отдыхают, пока ты играешь с выбранным.</p>';
  setHTML(p,html);
 }
 function renamePet(){const p=activePet(),el=$("petName");if(!p||!el)return;const name=el.value.trim().slice(0,20);if(!name){toast("Придумай имя");return}p.name=name;save();render();toast("Новое имя сохранено")}
 function switchPet(b){if(!S.hatched||!validBreed(b)||!S.pets[b]||b===S.activePet)return;if(!canCare())return;if(mini)return;syncPet();loadPet(b);save();render();toast("С тобой "+activePet().name)}
-function adoptPet(b){if(!S.hatched||!validBreed(b)||S.pets[b])return;if(!canCare()||mini)return;const price=BREEDS[b].price;if(S.coins<price){toast("Не хватает монет");return}syncPet();S.coins-=price;S.pets[b]=newPet(b);loadPet(b);save();render();toast("Новый питомец: "+activePet().name+"! 🐾")}
+function adoptPet(b){if(b==="custom"){openPhotoEditor();return}if(!S.hatched||!validBreed(b)||S.pets[b])return;if(!canCare()||mini)return;const price=BREEDS[b].price;if(S.coins<price){toast("Не хватает монет");return}syncPet();S.coins-=price;S.pets[b]=newPet(b);loadPet(b);save();render();toast("Новый питомец: "+activePet().name+"! 🐾")}
 function buyFurniture(k){if(!Object.hasOwn(FURNITURE,k)||S.furniture[k])return;const f=FURNITURE[k];if(S.coins<f.price){toast("Не хватает монет");return}S.coins-=f.price;S.furniture[k]=true;S.room[f.slot]=true;save();render();toast("Куплено: "+f.label)}
 function countFurniture(){return Object.values(S.furniture).filter(Boolean).length}
 function routeEnergy(r){return Math.max(1,r.energy-(traitIs("explorer")?3:0))}
@@ -691,6 +747,128 @@ function sendChat(){
     const reply=await answerPet(question);addChat(reply,"pet");
   }).catch(()=>addChat(localAnswer(question),"pet"));
 }
+
+/* Photos are kept on this device. No uploads to a server, third-party API or original-file storage. */
+let photoEditorState=null,photoLoadSequence=0;
+function renderCustomPetCard(){
+  const p=S.pets.custom,active=S.activePet==='custom';
+  return '<div class="section-title small">Свой настоящий питомец</div><div class="photo-pet-entry">'+(p?petPicture(stageByLevel(p.level),'custom',p.name):'<span class="photo-paw">🐾</span>')+'<div><b>'+escapeHTML(p?.name||'Добавь своего любимца')+'</b><small>'+(p?'Ур. '+p.level+' · '+TRAITS[p.trait].label:'Фото из галереи. Бесплатно, только на этом устройстве.')+'</small><div class="photo-pet-buttons">'+(p&&!active?'<button class="green" onclick="switchPet(\'custom\')">Выбрать</button>':'')+'<button class="blue" onclick="openPhotoEditor()">'+(p?'Заменить фото':'📷 Добавить фото')+'</button></div></div></div>';
+}
+function setPhotoStatus(message,error=false){const e=$('photoStatus');e.textContent=message;e.classList.toggle('error',error)}
+function openPhotoEditor(){
+  if(S.hatched&&!canCare()||mini)return;
+  photoLoadSequence++;photoEditorState={image:null,mode:'full',points:[],drawing:false,complete:false,pending:false};
+  $('customPetName').value=S.pets.custom?.name||'';
+  $('photoFile').value='';$('photoTools').hidden=true;$('photoApply').disabled=true;
+  $('photoApply').textContent=S.pets.custom?'Сохранить фото':'Поселить питомца';
+  setPhotoStatus('Выбери фото из галереи. JPG, PNG, WebP или JPEG.');
+  $('photoEditor').hidden=false;
+}
+function closePhotoEditor(){
+  photoLoadSequence++;photoEditorState=null;$('photoEditor').hidden=true;$('photoFile').value='';
+  const canvas=$('photoCanvas');canvas.width=1;canvas.height=1;
+}
+function handlePhotoFile(event){
+  const file=event.target.files?.[0],state=photoEditorState;if(!file||!state)return;
+  const seq=++photoLoadSequence;
+  if(file.size>25*1024*1024){setPhotoStatus('Фотография больше 25 МБ. Выбери другое изображение.',true);return}
+  if(file.type&&!/^image\/(?:jpeg|jpg|png|webp|gif|avif|heic|heif|bmp|tiff)$/i.test(file.type)){setPhotoStatus('Этот формат не поддерживается. Выбери JPG или PNG.',true);return}
+  state.pending=true;state.image=null;$('photoApply').disabled=true;$('photoTools').hidden=true;setPhotoStatus('Открываю фотографию…');
+  const obj=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{
+    URL.revokeObjectURL(obj);if(seq!==photoLoadSequence||photoEditorState!==state)return;
+    if(!im.naturalWidth||!im.naturalHeight){state.pending=false;return setPhotoStatus('Не удалось прочитать фотографию.',true)}
+    const scale=Math.min(1,768/Math.max(im.naturalWidth,im.naturalHeight)),source=document.createElement('canvas');
+    source.width=Math.max(1,Math.round(im.naturalWidth*scale));source.height=Math.max(1,Math.round(im.naturalHeight*scale));
+    try{source.getContext('2d').drawImage(im,0,0,source.width,source.height)}catch(e){state.pending=false;return setPhotoStatus('Не удалось обработать фото. Попробуй JPG или PNG.',true)}
+    state.image=source;state.pending=false;state.points=[];state.complete=false;state.mode='full';
+    const canvas=$('photoCanvas');canvas.width=source.width;canvas.height=source.height;$('photoTools').hidden=false;
+    setPhotoStatus('Фото загружено. Можно оставить фон или обвести питомца.');choosePhotoMode('full');
+  };
+  im.onerror=()=>{URL.revokeObjectURL(obj);if(seq!==photoLoadSequence||photoEditorState!==state)return;state.pending=false;setPhotoStatus('Не удалось открыть фото. Попробуй сохранить его как JPG или PNG.',true)};
+  im.src=obj;
+}
+function choosePhotoMode(mode){
+  const st=photoEditorState;if(!st?.image||!['full','cut'].includes(mode))return;
+  st.mode=mode;st.drawing=false;
+  $('photoFull').classList.toggle('chosen',mode==='full');$('photoCut').classList.toggle('chosen',mode==='cut');
+  $('photoFull').setAttribute('aria-pressed',String(mode==='full'));$('photoCut').setAttribute('aria-pressed',String(mode==='cut'));
+  $('photoHint').textContent=mode==='cut'?'Обведи питомца одним плавным движением пальца, затем отпусти. Фон за контуром станет прозрачным.':'Фото появится в комнате. Для прозрачного фона выбери «Вырезать фон».';
+  $('photoReset').hidden=mode!=='cut';
+  $('photoApply').disabled=mode==='cut'&&!st.complete;
+  drawPhotoPreview();
+}
+function resetPhotoContour(){const s=photoEditorState;if(!s)return;s.points=[];s.complete=false;s.drawing=false;choosePhotoMode('cut')}
+function pathPhoto(ctx,points){ctx.beginPath();ctx.moveTo(points[0].x,points[0].y);for(const q of points.slice(1))ctx.lineTo(q.x,q.y);ctx.closePath()}
+function drawPhotoPreview(){
+  const st=photoEditorState;if(!st?.image)return;const c=$('photoCanvas'),ctx=c.getContext('2d');
+  ctx.clearRect(0,0,c.width,c.height);ctx.drawImage(st.image,0,0);
+  if(st.mode==='cut'&&st.points.length>1){
+    if(st.complete){
+      // Reveal the retained subject against a checkerboard; outer photo is dimmed.
+      ctx.fillStyle='rgba(27,20,16,.68)';ctx.fillRect(0,0,c.width,c.height);
+      ctx.save();pathPhoto(ctx,st.points);ctx.clip();ctx.drawImage(st.image,0,0);ctx.restore();
+    }
+    ctx.lineWidth=Math.max(2,c.width/200);ctx.strokeStyle='#fff7d9';ctx.lineJoin='round';ctx.lineCap='round';ctx.setLineDash([6,4]);
+    ctx.beginPath();ctx.moveTo(st.points[0].x,st.points[0].y);for(const q of st.points.slice(1))ctx.lineTo(q.x,q.y);
+    if(st.complete)ctx.closePath();ctx.stroke();ctx.setLineDash([]);
+  }
+}
+function photoPoint(event){const c=$('photoCanvas'),r=c.getBoundingClientRect();return {x:Math.max(0,Math.min(c.width,(event.clientX-r.left)*c.width/Math.max(1,r.width))),y:Math.max(0,Math.min(c.height,(event.clientY-r.top)*c.height/Math.max(1,r.height)))}}
+function contourValid(points){
+  if(points.length<5)return false;let area=0;for(let i=0;i<points.length;i++){const a=points[i],b=points[(i+1)%points.length];area+=a.x*b.y-b.x*a.y}
+  return Math.abs(area)/2>=photoEditorState.image.width*photoEditorState.image.height*.012;
+}
+function photoPointerDown(event){
+  const st=photoEditorState;if(!st?.image||st.mode!=='cut'||st.drawing)return;
+  event.preventDefault();st.points=[photoPoint(event)];st.complete=false;st.drawing=true;st.pointer=event.pointerId;$('photoApply').disabled=true;
+  try{$('photoCanvas').setPointerCapture(event.pointerId)}catch(e){}drawPhotoPreview();
+}
+function photoPointerMove(event){
+  const st=photoEditorState;if(!st?.drawing||st.pointer!==event.pointerId)return;event.preventDefault();const p=photoPoint(event),last=st.points.at(-1);
+  if(Math.hypot(p.x-last.x,p.y-last.y)>=2&&st.points.length<2200){st.points.push(p);drawPhotoPreview()}
+}
+function photoPointerEnd(event){
+  const st=photoEditorState;if(!st?.drawing||st.pointer!==event.pointerId)return;event.preventDefault();st.drawing=false;
+  st.complete=event.type!=='pointercancel'&&contourValid(st.points);$('photoApply').disabled=!st.complete;drawPhotoPreview();
+  setPhotoStatus(st.complete?'Контур готов! Сохрани, чтобы убрать фон.':'Обведи весь силуэт питомца без разрывов.',!st.complete)
+}
+function exportPetPhoto(st){
+  if(!st?.image||st.mode==='cut'&&!st.complete)return null;
+  let box={left:0,top:0,right:st.image.width,bottom:st.image.height};
+  if(st.mode==='cut'){
+    const pad=Math.max(3,Math.max(st.image.width,st.image.height)*.018);
+    box={left:Math.max(0,Math.floor(Math.min(...st.points.map(p=>p.x))-pad)),top:Math.max(0,Math.floor(Math.min(...st.points.map(p=>p.y))-pad)),right:Math.min(st.image.width,Math.ceil(Math.max(...st.points.map(p=>p.x))+pad)),bottom:Math.min(st.image.height,Math.ceil(Math.max(...st.points.map(p=>p.y))+pad))};
+  }
+  const w=box.right-box.left,h=box.bottom-box.top;if(!w||!h)return null;
+  for(const max of [640,480,360,260,180]){
+    const f=Math.min(1,max/Math.max(w,h)),out=document.createElement('canvas');out.width=Math.max(1,Math.round(w*f));out.height=Math.max(1,Math.round(h*f));const ctx=out.getContext('2d');
+    ctx.save();ctx.scale(out.width/w,out.height/h);ctx.translate(-box.left,-box.top);if(st.mode==='cut'){pathPhoto(ctx,st.points);ctx.clip()}ctx.drawImage(st.image,0,0);ctx.restore();
+    let src=out.toDataURL('image/webp',.84);
+    if(!src.startsWith('data:image/webp')&&st.mode==='full')src=out.toDataURL('image/jpeg',.84);
+    if(validPhoto({src,mode:st.mode}))return src;
+  }
+  return null;
+}
+function commitCustomPet(src,mode,name){
+  if(!validPhoto({src,mode})||S.hatched&&!canCare()||mini)return false;
+  syncPet();const prev=JSON.parse(JSON.stringify(S)),beforeHatched=S.hatched;
+  if(!S.pets.custom)S.pets.custom=newPet('custom',blankStats(),safeName(name,BREEDS.custom.name));
+  else S.pets.custom.name=safeName(name,S.pets.custom.name);
+  S.customPhoto={src,mode,rev:(S.customPhoto?.rev||0)+1};S.hatched=true;S.taps=5;loadPet('custom');
+  if(!save()){S=prev;render();return false}
+  if(!beforeHatched)onVisit();
+  render();return true;
+}
+function saveCustomPhoto(){
+  const st=photoEditorState;if(!st?.image||st.pending)return;
+  let src;try{src=exportPetPhoto(st)}catch(e){setPhotoStatus('Не удалось обработать фото. Попробуй другое изображение.',true);return}
+  if(!src){setPhotoStatus('Не удалось сохранить изображение. Попробуй другое фото.',true);return}
+  if(!commitCustomPet(src,st.mode,$('customPetName').value)){setPhotoStatus('Не удалось сохранить питомца. Проверь свободное место или дождись возвращения из похода.',true);return}
+  closePhotoEditor();toast('Твой питомец теперь дома! 🐾');
+}
+const photoCanvas=$('photoCanvas');
+photoCanvas.addEventListener('pointerdown',photoPointerDown);photoCanvas.addEventListener('pointermove',photoPointerMove);photoCanvas.addEventListener('pointerup',photoPointerEnd);photoCanvas.addEventListener('pointercancel',photoPointerEnd);
 
 /* Tick only while the game is visible. Offline time is accounted separately. */
 setInterval(()=>{
