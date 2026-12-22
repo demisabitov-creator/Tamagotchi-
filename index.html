@@ -43,6 +43,7 @@ header{display:flex;gap:7px;align-items:center;padding:5px 8px 5px 5px;backgroun
 .section-title{display:flex;align-items:center;justify-content:space-between;font-size:17px;font-weight:800;color:#56321e;padding:3px 4px;line-height:1.1;flex-shrink:0}.section-title.small{font-size:13px;border-top:1px solid #d5b68f;padding-top:10px;margin-top:3px}.section-title small{font-size:10px;color:#8b6346;font-weight:600}.panel-hint{margin:2px 3px 6px;font-size:11px;line-height:1.35;color:#855e40}.panel .item{flex-shrink:0}.panel .wide{width:100%;display:block;flex-shrink:0}.panel .item .nm small{font-size:10px;color:#865f44}.pet-profile{display:flex;align-items:center;padding:8px;gap:10px;background:linear-gradient(140deg,#fbebd0,#f1d0a6);border:1px solid #d7b487;border-radius:13px;flex-shrink:0;font-size:12px;line-height:1.4}.pet-profile>div:first-child{width:70px;height:80px;flex-shrink:0;display:grid;place-items:center}.pet-profile img{max-width:100%;max-height:80px;object-fit:contain;filter:drop-shadow(0 2px 3px #5538203b)}.pet-profile .nm{min-width:0;overflow-wrap:anywhere;flex:1}.pet-profile .rarity{color:#9e6936;font-size:11px;font-weight:700}.rename-row{display:flex;gap:6px;flex-shrink:0}.rename-row input{min-width:0;flex:1;background:#fff9e9;border:1px solid #bb8b5a;color:var(--ink);border-radius:9px;padding:7px;font-size:16px}.pet-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;flex-shrink:0}.pet-card{display:flex;flex-direction:column;align-items:center;gap:3px;background:#f8e3c3;padding:6px;border-radius:13px;border:1px solid #d7b487;text-align:center;font-size:12px;min-width:0;overflow:hidden}.pet-card.selected{border:2px solid #7f915b;background:#e8e4c3}.pet-card img{height:92px;width:100%;object-fit:contain}.pet-card b{overflow-wrap:anywhere;max-width:100%}.pet-card small{font-size:10px;color:#856040}.pet-card button{width:100%;font-size:11px;padding:6px}.trip-card{flex-shrink:0;background:#f5dcad;border:1px solid #cfa779;border-radius:14px;padding:10px;text-align:center;font-size:13px;line-height:1.4;color:#684326}.trip-card small{font-size:10px;color:#805840}.trip-timer{font-size:27px;font-weight:800;color:#99623a}.find-list{display:flex;flex-wrap:wrap;gap:4px;flex-shrink:0}.find.found{background:#e5d8aa;border:1px solid #bca371;color:#523d22}.find.unfound{background:#e4d7c3;border:1px dashed #c3ae91;color:#83715d}.room-decor .rug{height:37%;width:86%;left:7%;bottom:-1%}.avatar img{object-fit:cover;object-position:center 25%}.sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.panel#panel-pets,.panel#panel-adventure,.panel#panel-tasks,.panel#panel-shop{max-height:60%}
 @media(max-width:345px){.hero-menu button{font-size:9px;padding:4px 5px}.lvl{font-size:9px;left:2px}.section-title{font-size:15px}.pet-card img{height:70px}}
 @media(max-height:650px){.panel#panel-pets,.panel#panel-adventure,.panel#panel-tasks,.panel#panel-shop{max-height:53%}.hero-menu{top:3px}}
+.panel-close-row{position:sticky;top:0;align-self:stretch;display:flex;justify-content:flex-end;align-items:center;min-height:26px;flex-shrink:0;z-index:8;background:linear-gradient(180deg,#fff5e3 60%,#fff5e300);margin-bottom:-2px}.panel-close{min-width:30px;width:30px;height:26px;padding:0!important;line-height:1;font-size:22px;border-radius:12px;background:#edd1a8;color:#654331;box-shadow:none}.panel-close:focus-visible{outline:2px solid #9b7443}
 
 </style>
 </head>
@@ -121,7 +122,7 @@ header{display:flex;gap:7px;align-items:center;padding:5px 8px 5px 5px;backgroun
 
   <div class="panel" id="panel-shop"></div>
   <div class="panel" id="panel-tasks"></div>
-  <div class="panel" id="panel-mini">
+  <div class="panel" id="panel-mini"><div class="panel-close-row"><button class="panel-close" type="button" aria-label="Закрыть раздел" onclick="closePanel()">×</button></div>
     <div class="item">
       <div class="ic"><img data-asset="mouse" alt="" draggable="false"></div>
       <div class="nm"><b>Поймай мышку</b><br>10 секунд. Лови мышей — растёт настроение и опыт.</div>
@@ -136,7 +137,7 @@ header{display:flex;gap:7px;align-items:center;padding:5px 8px 5px 5px;backgroun
   <div class="panel" id="panel-room"></div>
   <div class="panel" id="panel-pets"></div>
   <div class="panel" id="panel-adventure"></div>
-  <div class="panel" id="panel-chat">
+  <div class="panel" id="panel-chat"><div class="panel-close-row"><button class="panel-close" type="button" aria-label="Закрыть раздел" onclick="closePanel()">×</button></div>
     <div id="chatLog" class="chat-log"></div>
     <div class="chat-input">
       <input id="chatInput" placeholder="Спроси питомца..." autocomplete="off" maxlength="500" onkeydown="if(event.key==='Enter')sendChat()">
@@ -421,7 +422,8 @@ function tab(name){
   if(currentTab==="chat")$("chatLog").scrollTop=$("chatLog").scrollHeight;
 }
 
-function setHTML(el,html){if(el.dataset.rendered!==html){el.innerHTML=html;el.dataset.rendered=html}}
+function closePanel(){if(currentTab)tab(currentTab)}
+function setHTML(el,html){if(el.id&&el.id.startsWith("panel-"))html='<div class="panel-close-row"><button class="panel-close" type="button" aria-label="Закрыть раздел" onclick="closePanel()">×</button></div>'+html;if(el.dataset.rendered!==html){el.innerHTML=html;el.dataset.rendered=html}}
 function renderShop(){
   const p=$("panel-shop");
   setHTML(p,`
