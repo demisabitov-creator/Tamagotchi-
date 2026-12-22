@@ -10,14 +10,14 @@
 :root{--bg:#0e1621;--card:#182533;--accent:#2ea6ff;--gold:#ffd34d;--green:#2d6a4f;--red:#c1202b;--ink:#0b1118}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
-body{font-family:Rubik,system-ui,sans-serif;color:#e6edf3;background:radial-gradient(circle at 1px 1px,rgba(255,255,255,.06) 1px,transparent 1.6px) 0 0/9px 9px,linear-gradient(180deg,#0e1621,#0a0f16);display:flex;justify-content:center;overflow:hidden}
-.app{width:100%;max-width:460px;height:100vh;display:flex;flex-direction:column;padding:10px 12px;gap:10px}
+body{font-family:Rubik,system-ui,sans-serif;color:#e6edf3;background:radial-gradient(circle at 1px 1px,rgba(255,255,255,.06) 1px,transparent 1.6px) 0 0/9px 9px,linear-gradient(180deg,#0e1621,#0a0f16);display:flex;justify-content:center;overflow-x:hidden;overflow-y:auto}
+.app{width:100%;max-width:460px;min-height:100vh;min-height:100dvh;height:max-content;display:flex;flex-direction:column;padding:10px 12px;padding-bottom:max(10px,env(safe-area-inset-bottom));gap:10px}
 header{display:flex;align-items:center;gap:10px}
 .avatar{width:40px;height:40px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:22px}
 .title{font-family:"Russo One",sans-serif;font-size:17px}
 .sub{font-size:11px;color:#7f93a6}
 .coins{margin-left:auto;background:#182533;border:2px solid var(--gold);color:var(--gold);padding:4px 10px;font-family:"Russo One",sans-serif;font-size:13px;transform:skewX(-6deg)}
-.pet-wrap{position:relative;background:linear-gradient(180deg,#16324a,#0f2233);border:1px solid #24405a;border-radius:16px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:8px;flex:1;min-height:180px;justify-content:center;overflow:hidden}
+.pet-wrap{position:relative;background:linear-gradient(180deg,#16324a,#0f2233);border:1px solid #24405a;border-radius:16px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:8px;flex:1 0 auto;min-height:180px;justify-content:center;overflow:hidden}
 .pet-svg{display:block;filter:drop-shadow(0 10px 12px rgba(0,0,0,.45));transition:transform .2s;position:relative;z-index:2}
 .pet-svg.bounce{animation:bounce .5s}
 @keyframes bounce{0%,100%{transform:translateY(0)}40%{transform:translateY(-14px) scale(1.06)}70%{transform:translateY(4px)}}
@@ -56,7 +56,7 @@ button:active{transform:scale(.96)}
 .mini{position:fixed;inset:0;background:rgba(6,10,16,.94);z-index:20;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center}
 .mini.on{display:flex}
 .mini h2{margin:0;font-family:"Russo One",sans-serif;color:var(--gold);font-size:22px}
-.mini .area{position:relative;width:min(86vw,340px);height:min(86vw,340px);border-radius:16px;background:#102a1c;border:2px solid #2e7d32;overflow:hidden}
+.mini .area{position:relative;width:min(86vw,340px);height:min(86vw,340px,50dvh);border-radius:16px;background:#102a1c;border:2px solid #2e7d32;overflow:hidden}
 .ball{position:absolute;font-size:30px;cursor:pointer;user-select:none;transition:transform .08s}
 .ball:active{transform:scale(1.2)}
 .mini .top{display:flex;gap:16px;font-family:"Russo One",sans-serif;font-size:14px;color:#cfe8ff}
@@ -174,7 +174,7 @@ button:active{transform:scale(.96)}
   <div class="panel" id="panel-chat">
     <div id="chatLog" class="chat-log"></div>
     <div class="chat-input">
-      <input id="chatInput" placeholder="Спроси питомца..." autocomplete="off" onkeydown="if(event.key==='Enter')sendChat()">
+      <input id="chatInput" placeholder="Спроси питомца..." autocomplete="off" maxlength="500" onkeydown="if(event.key==='Enter')sendChat()">
       <button class="blue" onclick="sendChat()">Отправить</button>
     </div>
   </div>
@@ -193,16 +193,30 @@ button:active{transform:scale(.96)}
 <script>
 const $=id=>document.getElementById(id);
 const GROQ_KEY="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";
-let S=JSON.parse(localStorage.getItem("tama")||"null");
-if(!S){
-  S={coins:120,exp:0,level:1,sat:80,mood:70,energy:60,health:100,hatched:false,taps:0,
-     day:new Date().toISOString().slice(0,10),
-     tasks:{feed:0,play:0,mini:0,claim:0},shop:{food:2,med:1,ball:1},
-     rhythm:{visits:0,night:0,morning:0,dayT:0,evening:0},
-     room:{window:true,rug:false,bowl:true,toy:false,shelf:false},
-     finds:[]};
+function today(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
+function defaults(){return {coins:120,exp:0,level:1,sat:80,mood:70,energy:60,health:100,hatched:false,taps:0,
+  day:today(),tasks:{feed:0,play:0,mini:0,claim:0},shop:{food:2,med:1,ball:1},
+  rhythm:{visits:0,night:0,morning:0,day:0,evening:0},room:{window:true,rug:false,bowl:true,toy:false,shelf:false},finds:[],shelfTicks:0};}
+function nonnegative(v,fallback=0){return typeof v==="number"&&Number.isFinite(v)?Math.max(0,Math.floor(v)):fallback}
+function normalize(raw){
+  const d=defaults(),o=raw&&typeof raw==="object"&&!Array.isArray(raw)?raw:{};
+  for(const k of ["coins","exp","level","taps","shelfTicks"])d[k]=nonnegative(o[k],d[k]);
+  d.level=Math.max(1,d.level);d.taps=Math.min(5,d.taps);d.hatched=o.hatched===true;
+  if(d.hatched)d.taps=5;else if(d.taps===5)d.taps=4;
+  for(const k of ["sat","mood","energy","health"])if(typeof o[k]==="number"&&Number.isFinite(o[k]))d[k]=clamp(o[k]);
+  for(const k of Object.keys(d.shop))d.shop[k]=nonnegative(o.shop?.[k],d.shop[k]);
+  for(const k of Object.keys(d.rhythm))d.rhythm[k]=nonnegative(o.rhythm?.[k]??(k==="day"?o.rhythm?.dayT:undefined));
+  for(const k of Object.keys(d.room))if(typeof o.room?.[k]==="boolean")d.room[k]=o.room[k];
+  if(o.day===today())for(const k of ["feed","play","mini","claim","_feed","_play","_mini"])d.tasks[k]=nonnegative(o.tasks?.[k]);
+  const allowed=["🌿 лист","🪶 перо","🍂 листок","⭐ звёздочка","🌙 лунный камень","🦉 пёрышко","☔ зонтик","💧 капля","🍄 грибочек"];
+  d.finds=Array.isArray(o.finds)?[...new Set(o.finds.filter(x=>allowed.includes(x)))]:[];
+  d.shelfTicks=Math.min(49,d.shelfTicks);
+  return d;
 }
-function save(){localStorage.setItem("tama",JSON.stringify(S))}
+let S;let storageWarned=false;
+try{S=normalize(JSON.parse(localStorage.getItem("tama")||"null"))}catch(e){S=defaults()}
+function save(){try{localStorage.setItem("tama",JSON.stringify(S))}catch(e){if(!storageWarned){storageWarned=true;toast("Сохранение недоступно: прогресс хранится только до закрытия страницы")}}}
+function resetDaily(){const day=today();if(S.day!==day){S.day=day;S.tasks=defaults().tasks;save();}}
 function toast(t){const e=document.createElement("div");e.className="toast";e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2000)}
 function clamp(v){return Math.max(0,Math.min(100,v))}
 
@@ -335,6 +349,7 @@ function checkHatch(){
 }
 
 function tapEgg(){
+  if(S.hatched)return;
   const egg=$("egg");
   S.taps=(S.taps||0)+1;
   egg.classList.remove("shake");void egg.offsetWidth;egg.classList.add("shake");
@@ -348,6 +363,7 @@ function tapEgg(){
 }
 
 function hatch(){
+  if(S.hatched)return;
   const scr=$("eggScreen");
   $("eggTitle").textContent="Открылся!";
   $("eggSub").textContent="Знакомься, это твой котёнок 🐱";
@@ -360,6 +376,7 @@ function hatch(){
       <path d="M80 108 L90 116 L82 126" stroke="#1a0f05" stroke-width="3" fill="none"/>
     </svg>`;
   S.hatched=true;
+  onVisit();
   save();
   setTimeout(()=>{scr.classList.add("hidden");render();},900);
 }
@@ -377,6 +394,7 @@ function renderDecor(){
 }
 
 function render(){
+  resetDaily();
   checkHatch();
   const st=stage();
   $("av").textContent=st.emoji;
@@ -387,7 +405,7 @@ function render(){
     $("v-"+v).textContent=Math.round(S[k]);
     $("b-"+v).style.width=clamp(S[k])+"%";
   });
-  $("pet").innerHTML=catSVG(st);
+  if($("pet").dataset.stage!==String(st.stage)){$("pet").innerHTML=catSVG(st);$("pet").dataset.stage=String(st.stage)}
   renderDecor();
   renderShop();renderTasks();renderRoom();
 }
@@ -407,6 +425,7 @@ function animate(cls="bounce"){
 }
 
 function feed(){
+  resetDaily();
   if(!S.hatched){toast("Сначала открой коробку");return}
   if(S.shop.food<=0){toast("Нет корма. Купи в магазине.");return}
   S.shop.food--;S.sat=clamp(S.sat+25);S.mood=clamp(S.mood+5);S.health=clamp(S.health+3);
@@ -415,8 +434,11 @@ function feed(){
   addExp(6);animate("happy");toast("Котёнок поел из миски 🥣");save();render();
 }
 function play(){
+  resetDaily();
   if(!S.hatched){toast("Сначала открой коробку");return}
   if(S.energy<10){toast("Слишком мало энергии");return}
+  if(S.shop.ball<=0){toast("Нет удочки. Купи в магазине.");return}
+  S.shop.ball--;
   S.energy=clamp(S.energy-10);S.mood=clamp(S.mood+20);S.sat=clamp(S.sat-5);
   if(S.room&&S.room.toy)S.mood=clamp(S.mood+5);
   S.tasks.play=(S.tasks.play||0)+1;
@@ -426,6 +448,7 @@ function sleep(){
   if(!S.hatched){toast("Сначала открой коробку");return}
   S.energy=clamp(S.energy+35);S.sat=clamp(S.sat-10);S.mood=clamp(S.mood+5);
   if(S.room&&S.room.rug)S.energy=clamp(S.energy+5);
+  if(S.room&&S.room.window)S.mood=clamp(S.mood+5);
   addExp(8);animate("sleep");toast("Котёнок поспал 😴");save();render();
 }
 function heal(){
@@ -439,15 +462,17 @@ function tab(name){
   ["shop","tasks","mini","room","chat"].forEach(n=>$("panel-"+n).classList.toggle("on",n===name));
 }
 
+function setHTML(el,html){if(el.dataset.rendered!==html){el.innerHTML=html;el.dataset.rendered=html}}
 function renderShop(){
   const p=$("panel-shop");
-  p.innerHTML=`
+  setHTML(p,`
     <div class="item"><div class="ic">🥣</div><div class="nm">Миска с кормом (осталось: ${S.shop.food})</div><button class="green" onclick="buy('food',15)">15 🪙</button></div>
     <div class="item"><div class="ic">💊</div><div class="nm">Лекарство (осталось: ${S.shop.med})</div><button class="green" onclick="buy('med',25)">25 🪙</button></div>
     <div class="item"><div class="ic">🎣</div><div class="nm">Удочка с мышкой (осталось: ${S.shop.ball})</div><button class="green" onclick="buy('ball',20)">20 🪙</button></div>
-  `;
+  `);
 }
 function buy(k,price){
+  if(!Object.hasOwn(S.shop,k)||({food:15,med:25,ball:20})[k]!==price)return;
   if(S.coins<price){toast("Не хватает монет");return}
   S.coins-=price;S.shop[k]=(S.shop[k]||0)+1;save();render();toast("Куплено!");
 }
@@ -459,14 +484,15 @@ function renderTasks(){
     {k:"play",need:2,title:"Поиграй 2 раза",reward:25},
     {k:"mini",need:1,title:"Сыграй в мини-игру",reward:30},
   ];
-  p.innerHTML=list.map(t=>{
+  setHTML(p,list.map(t=>{
     const cur=Math.min(S.tasks[t.k]||0,t.need);
     const done=cur>=t.need;
     const claimed=S.tasks["_"+t.k];
     return `<div class="item"><div class="ic">${claimed?"✅":done?"🎁":"📋"}</div><div class="nm">${t.title} (${cur}/${t.need})</div><button class="${claimed?"gray":done?"blue":"gray"}" onclick="claim('${t.k}',${t.need},${t.reward})">${claimed?"Забрано":done?"Забрать":"Ждём"}</button></div>`;
-  }).join("");
+  }).join(""));
 }
 function claim(k,need,reward){
+  resetDaily();
   if((S.tasks[k]||0)<need){toast("Ещё не выполнено");return}
   if(S.tasks["_"+k]){toast("Уже забрано");return}
   S.tasks["_"+k]=1;S.coins+=reward;save();render();toast("+"+reward+" 🪙");
@@ -474,67 +500,51 @@ function claim(k,need,reward){
 
 let mini=null;
 function startMini(kind){
+  if(!S.hatched||mini||!['catch','feed'].includes(kind))return;
+  resetDaily();
   $("mini").classList.add("on");
   const area=$("m-area");area.innerHTML="";
-  $("m-score").textContent=0;
+  const m={kind,score:0,deadline:performance.now()+10000,frames:new Set(),timers:[]};mini=m;
+  $("m-score").textContent=0;$("m-time").textContent=10;
+  const active=()=>mini===m&&performance.now()<m.deadline;
+  const point=()=>{if(!active())return false;m.score++;$("m-score").textContent=m.score;return true};
   if(kind==="catch"){
     $("m-title").textContent="Поймай мышку";
-    let score=0,time=10;
-    $("m-time").textContent=time;
     const spawn=()=>{
+      if(!active())return;
       const b=document.createElement("div");b.className="ball";b.textContent="🐭";
       b.style.left=(10+Math.random()*70)+"%";b.style.top="-30px";
-      const speed=1.6+Math.random()*1.2;let y=-30;
-      const tick=()=>{if(!mini)return;y+=speed;b.style.top=y+"px";if(y>area.clientHeight){b.remove();return}requestAnimationFrame(tick)};
-      b.onclick=()=>{score++;$("m-score").textContent=score;b.remove()};
-      area.appendChild(b);requestAnimationFrame(tick);
+      const speed=96+Math.random()*72;let y=-30,last=performance.now(),frame;
+      const tick=(now)=>{m.frames.delete(frame);if(!active()||!b.isConnected)return;y+=speed*Math.min(.1,(now-last)/1000);last=now;b.style.top=y+"px";if(y>area.clientHeight){b.remove();return}frame=requestAnimationFrame(tick);m.frames.add(frame)};
+      b.onclick=()=>{if(!b.isConnected||!point())return;b.remove();cancelAnimationFrame(frame);m.frames.delete(frame)};
+      area.appendChild(b);frame=requestAnimationFrame(tick);m.frames.add(frame);
     };
-    const spawnTimer=setInterval(spawn,600);
-    const timeTimer=setInterval(()=>{time--;$("m-time").textContent=time;if(time<=0)endMini("catch",score)},1000);
-    mini={kind,spawnTimer,timeTimer};
+    spawn();m.timers.push(setInterval(spawn,600));
   }else{
     $("m-title").textContent="Покорми вовремя";
-    let score=0,time=10;
-    $("m-time").textContent=time;
-    const btn=document.createElement("div");
-    btn.className="food-btn";btn.textContent="🥣";
-    area.appendChild(btn);
-    const flash=()=>{
-      if(!mini)return;
-      btn.classList.add("on");
-      const off=setTimeout(()=>btn.classList.remove("on"),700);
-      btn._off=off;
-    };
-    const loop=setInterval(flash,1300);
-    btn.onclick=()=>{
-      if(!btn.classList.contains("on")){btn.classList.remove("on");return}
-      score++;$("m-score").textContent=score;
-      btn.classList.remove("on");
-    };
-    const timeTimer=setInterval(()=>{time--;$("m-time").textContent=time;if(time<=0)endMini("feed",score)},1000);
-    mini={kind,loop,timeTimer,btn};
+    const btn=document.createElement("div");btn.className="food-btn";btn.textContent="🥣";area.appendChild(btn);
+    let litUntil=0;
+    const flash=()=>{if(!active())return;litUntil=performance.now()+700;btn.classList.add("on");clearTimeout(m.off);m.off=setTimeout(()=>btn.classList.remove("on"),700)};
+    btn.onclick=()=>{if(!active()||!btn.classList.contains("on")||performance.now()>=litUntil)return;if(point())btn.classList.remove("on")};
+    m.timers.push(setInterval(flash,1300));
   }
+  m.timers.push(setInterval(()=>{if(mini!==m)return;const time=Math.max(0,Math.ceil((m.deadline-performance.now())/1000));$("m-time").textContent=time;if(time===0)endMini(true)},100));
 }
-function endMini(kind,score){
-  if(!mini)return;
-  if(mini.kind==="catch"){clearInterval(mini.spawnTimer);clearInterval(mini.timeTimer)}
-  else{clearInterval(mini.loop);clearInterval(mini.timeTimer);if(mini.btn&&mini.btn._off)clearTimeout(mini.btn._off)}
-  mini=null;
-  $("mini").classList.remove("on");
-  $("m-area").innerHTML="";
-  if(score<=0)return;
-
-  if(kind==="catch"){
-    const coins=score*3, mood=Math.min(20,score*2), exp=score*2;
-    S.coins+=coins;S.mood=clamp(S.mood+mood);S.energy=clamp(S.energy-5);
-    S.tasks.mini=(S.tasks.mini||0)+1;
-    addExp(exp);save();render();
+function endMini(completed=false){
+  const m=mini;if(!m)return;
+  mini=null;m.timers.forEach(clearInterval);m.frames.forEach(cancelAnimationFrame);clearTimeout(m.off);
+  $("mini").classList.remove("on");$("m-area").innerHTML="";
+  if(!completed)return;
+  resetDaily();S.tasks.mini=(S.tasks.mini||0)+1;
+  const score=m.score;
+  if(score===0){save();render();toast("Раунд окончен. Попробуй ещё раз!");return}
+  if(m.kind==="catch"){
+    const coins=score*3,mood=Math.min(20,score*2),exp=score*2;
+    S.coins+=coins;S.mood=clamp(S.mood+mood);S.energy=clamp(S.energy-5);addExp(exp);
     toast(`Поймал ${score} мышей: +${coins} 🪙, +${mood} настроения`);
   }else{
-    const sat=Math.min(25,score*4), coins=score*2, exp=score;
-    S.coins+=coins;S.sat=clamp(S.sat+sat);
-    S.tasks.mini=(S.tasks.mini||0)+1;
-    addExp(exp);save();render();
+    const sat=Math.min(25,score*4),coins=score*2,exp=score;
+    S.coins+=coins;S.sat=clamp(S.sat+sat);addExp(exp);
     toast(`Покормил ${score} раз: +${sat} сытости, +${coins} 🪙`);
   }
   animate("happy");
@@ -556,11 +566,13 @@ function renderRoom(){
     html+=`<div class="item"><div class="ic">${it.i}</div><div class="nm"><b>${it.n}</b><br>${it.d}</div><button class="${on?"green":"gray"}" onclick="toggleRoom('${it.k}')">${on?"Вкл":"Выкл"}</button></div>`;
   });
   html+=`<div class="item"><div class="ic">🔎</div><div class="nm"><b>Находки</b><br>${(S.finds||[]).length?S.finds.map(f=>'<span class="find">'+f+'</span>').join(" "):"Пока пусто"}</div></div>`;
-  p.innerHTML=html;
+  setHTML(p,html);
 }
 function toggleRoom(k){
   if(!S.room)S.room={};
+  if(!Object.hasOwn(S.room,k))return;
   S.room[k]=!S.room[k];
+  if(k==="shelf")S.shelfTicks=0;
   save();render();toast(S.room[k]?"Включено":"Выключено");
 }
 
@@ -587,7 +599,7 @@ function petMoodWord(){
 function localAnswer(q){
   const t=q.toLowerCase().trim();
   if(!S.hatched)return"Сначала открой коробку, я ещё не вылупился!";
-  if(/привет|здравствуй|хай|ку|доброе утро|добрый день|добрый вечер/.test(t))
+  if(/привет|здравствуй|хай|^ку[!?. ]*$|доброе утро|добрый день|добрый вечер/.test(t))
     return"Привет-привет! Я " + stage().name + " и " + petMoodWord() + ".";
   if(/как дела|как ты|как настроение|что нового/.test(t))
     return"Сейчас: сытость "+Math.round(S.sat)+", настроение "+Math.round(S.mood)+", энергия "+Math.round(S.energy)+", здоровье "+Math.round(S.health)+". " + petMoodWord() + ".";
@@ -609,14 +621,14 @@ function localAnswer(q){
     return (S.finds||[]).length ? "Я принёс: "+S.finds.join(", ")+"." : "Пока ничего не принёс. Заходи в разное время суток!";
   if(/время|сколько|час/.test(t)) {
     const h=new Date().getHours();
-    return "Сейчас "+h+":00, а для меня это "+partOfDay()+".";
+    return "Сейчас "+new Date().toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})+", а для меня это "+({morning:"утро",day:"день",evening:"вечер",night:"ночь"})[partOfDay()]+".";
   }
   if(/погода|дождь|снег|солнце/.test(t))
     return"Погоду я не вижу, но по ощущениям — "+petMoodWord()+".";
   if(/уровень|опыт|эволюция|расти/.test(t))
-    return"Ур. "+S.level+", опыт "+S.exp+"/"+(S.level*50)+". Следующая стадия — на уровне "+(S.level<3?3:S.level<6?6:S.level<10?10:99)+".";
+    return"Ур. "+S.level+", опыт "+S.exp+"/"+(S.level*50)+(S.level<10?". Следующая стадия — на уровне "+(S.level<3?3:S.level<6?6:10)+".":". Ты достиг максимальной стадии!");
   if(/деньги|монет|монеты|богат/.test(t))
-    return"У тебя "+S.coins+" 🪙. Хватит на рыбку и лекарство.";
+    return"У тебя "+S.coins+" 🪙.";
   if(/ты кто|кто ты|что ты/.test(t))
     return"Я твой питомец, " + stage().name + ". И я очень рад, что ты заботишься обо мне.";
   if(/тупой|глупый|плохой|дурак/.test(t))
@@ -634,6 +646,7 @@ function localAnswer(q){
   return"Я пока не понял вопрос. Спроси что-нибудь простыми словами — например, «как дела», «что ты умеешь», «что принёс».";
 }
 
+let chatQueue=Promise.resolve();
 async function answerPet(q){
   if(!S.hatched)return"Сначала открой коробку, я ещё не вылупился!";
   if(!GROQ_KEY)return localAnswer(q);
@@ -641,9 +654,11 @@ async function answerPet(q){
   const prompt = `Ты — котёнок-питомец в игре. Твоё настроение: ${petMoodWord()}. Сытость: ${Math.round(S.sat)}, Энергия: ${Math.round(S.energy)}, Здоровье: ${Math.round(S.health)}.
 Ответь на вопрос хозяина коротко (1-2 предложения), мило и по-кошачьи: "${q}"`;
 
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),10000);
   try{
     const r=await fetch("https://api.groq.com/openai/v1/chat/completions",{
-      method:"POST",
+      method:"POST",signal:controller.signal,
       headers:{"Authorization":"Bearer "+GROQ_KEY,"Content-Type":"application/json"},
       body:JSON.stringify({
         model:"openai/gpt-oss-20b",
@@ -653,25 +668,22 @@ async function answerPet(q){
         temperature:0.8
       })
     });
+    if(!r.ok)return localAnswer(q);
     const data=await r.json();
     const ans=data.choices?.[0]?.message?.content?.trim();
     return ans ? ans : localAnswer(q);
   }catch(e){
     return localAnswer(q);
-  }
+  }finally{clearTimeout(timer)}
 }
 
 function sendChat(){
-  const inp=$("chatInput");
-  if(!inp)return;
-  const text=inp.value.trim();
-  if(!text)return;
-  addChat(text,"me");
-  inp.value="";
-  setTimeout(async()=>{
-    const ans=await answerPet(text);
-    addChat(ans,"pet");
-  },350);
+  const inp=$("chatInput");if(!inp)return;
+  const question=inp.value.trim().slice(0,500);if(!question)return;
+  addChat(question,"me");inp.value="";
+  chatQueue=chatQueue.then(async()=>{
+    const reply=await answerPet(question);addChat(reply,"pet");
+  }).catch(()=>addChat(localAnswer(question),"pet"));
 }
 
 /* тик: ритм, находки, деградация */
@@ -680,21 +692,23 @@ setInterval(()=>{
   const rb=rhythmBonus();
   S.sat=clamp(S.sat-0.6+rb.sat*0.1);S.mood=clamp(S.mood-0.4+rb.mood*0.1);S.energy=clamp(S.energy+0.3);
   if(S.sat<10)S.health=clamp(S.health-0.8);
-  if(S.room&&S.room.shelf)S.health=clamp(S.health+0.2);
+  if(S.room&&S.room.shelf){S.shelfTicks++;if(S.shelfTicks>=50){S.health=clamp(S.health+2);S.shelfTicks=0}}
   save();render();
 },6000);
 
 /* при заходе: запоминаем ритм и иногда приносим находку */
-(function onVisit(){
+function onVisit(){
   if(!S.hatched)return;
   const p=partOfDay();
-  S.rhythm[p]=(S.rhythm[p]||0)+1;
+  S.rhythm[p]=(S.rhythm[p]||0)+1;S.rhythm.visits++;
   if(Math.random()<0.35)tryFind();
   const rb=rhythmBonus();
   if(rb.label!=="обычный кот")toast("Питомец: "+rb.label);
   save();
-})();
+}
+onVisit();
 
+try{window.Telegram?.WebApp?.ready();window.Telegram?.WebApp?.expand()}catch(e){}
 render();
 $("panel-shop").classList.add("on");
 </script>
