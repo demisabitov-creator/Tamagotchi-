@@ -96,6 +96,16 @@ header{display:flex;gap:7px;align-items:center;padding:5px 8px 5px 5px;backgroun
 .pet-meta .hero-menu button{min-height:27px}
 @media(max-width:345px){.needs-summary{gap:2px;padding:4px 5px;grid-template-columns:repeat(4,minmax(0,1fr)) 22px}.need-pill::before{width:20px;height:20px}.needs-arrow{width:21px;height:21px}.pet-meta .hero-menu button{min-height:26px}}
 
+
+/* Seat the personal pet on the floor, with visible rug edges and contact shadow. */
+.room-decor .rug{width:84%;height:auto;max-height:min(50%,180px);object-fit:fill;left:8%;bottom:-1%}
+.pet-wrap.custom-room .pet-svg{width:min(64%,278px);max-height:320px;padding-bottom:11px}
+.pet-wrap.custom-room .pet-svg[data-stage-size="1"]{width:min(60%,252px);max-height:300px}
+.pet-wrap.custom-room .pet-svg[data-stage-size="2"]{width:min(62%,268px);max-height:310px}
+.pet-wrap.custom-room .pet-svg::before{content:"";position:absolute;left:13%;right:13%;bottom:4px;height:7%;min-height:11px;max-height:20px;z-index:0;background:radial-gradient(ellipse,#3f251b65 0%,#52372425 53%,transparent 74%);filter:blur(2px);pointer-events:none}
+.pet-wrap.custom-room .pet-svg img.custom-pet-photo.cut{position:relative;z-index:1;filter:drop-shadow(0 3px 3px #44281b4d) brightness(1.025) sepia(.045)}
+@media(max-height:650px){.pet-wrap.custom-room .pet-svg{padding-bottom:7px}.pet-wrap.custom-room .pet-svg::before{bottom:1px}}
+
 </style>
 </head>
 <body>
@@ -413,6 +423,23 @@ function hatch(){
   setTimeout(()=>{scr.classList.add("hidden");render();},900);
 }
 
+let roomPetCache=null;
+function refreshRoomPet(){
+  const v=S.customPhoto;
+  if(S.activePet!=="custom"||!validPhoto(v)||v.mode!=="cut"||typeof Image!=="function")return;
+  const apply=entry=>{
+    if(roomPetCache!==entry||S.activePet!=="custom"||S.customPhoto?.src!==entry.original||S.customPhoto?.mode!=="cut")return;
+    const img=$("pet").querySelector?.("img.custom-pet-photo.cut");
+    if(img&&entry.display&&img.src!==entry.display)img.src=entry.display;
+  };
+  if(roomPetCache?.original===v.src){apply(roomPetCache);return}
+  const entry=roomPetCache={original:v.src,display:null};
+  // This is a local display-only refinement, not a save migration or another generation.
+  imageCanvas(v.src).then(canvas=>{
+    if(refinePetCanvas(canvas))entry.display=encodeAutoPhoto(canvas)||v.src;
+    apply(entry);
+  }).catch(()=>{});
+}
 function renderDecor(){
   const r=S.room||{},box=$("roomDecor");
   const parts=[];
@@ -440,7 +467,8 @@ function render(){
     $("detail-"+v).classList.toggle("low",low);
   });
   $("needsSummary").setAttribute("aria-label",`Показатели питомца: сытость ${Math.round(S.sat)}%, настроение ${Math.round(S.mood)}%, энергия ${Math.round(S.energy)}%, здоровье ${Math.round(S.health)}%. Нажмите, чтобы раскрыть или свернуть.`);
-  if($("pet").dataset.stage!==key){$("pet").innerHTML=catSVG(st);$("pet").dataset.stage=key}
+  $("petWrap").classList.toggle("custom-room",S.activePet==="custom"&&S.customPhoto?.mode==="cut");
+  if($("pet").dataset.stage!==key){$("pet").innerHTML=catSVG(st);$("pet").dataset.stage=key;refreshRoomPet()}
   $("pet").classList.toggle("away",!!S.adventure);
   $("photoFix").hidden=!(S.activePet==='custom'&&S.customPhoto?.mode==='full'&&!S.adventure);
   $("awayCard").classList.toggle("on",!!S.adventure);
@@ -851,6 +879,43 @@ function chromaPet(source){
  for(let i=0;i<tail;i++)a[q[i]*4+3]=0;
  const output=document.createElement('canvas');output.width=w;output.height=h;output.getContext('2d').putImageData(image,0,0);return output;
 }
+// Despill only pixels close to transparent boundaries. Genuine interior markings,
+// eyes and fur colours are untouched, including purple-toned black fur.
+function refinePetEdges(a,w,h){
+  const n=w*h;if(w<3||h<3||a.length!==n*4)return false;
+  const depth=new Uint8Array(n),q=new Int32Array(n);let head=0,tail=0,changed=false;
+  depth.fill(255);
+  const seed=i=>{if(depth[i]===255){depth[i]=0;q[tail++]=i}};
+  for(let i=0;i<n;i++)if(a[i*4+3]<=24)seed(i);
+  if(!tail||tail===n)return false;
+  const maxDepth=Math.max(2,Math.min(6,Math.round(Math.max(w,h)/105)));
+  const push=(i,d)=>{if(depth[i]===255){depth[i]=d;q[tail++]=i}};
+  while(head<tail){
+    const i=q[head++],d=depth[i],x=i%w,y=Math.floor(i/w);
+    if(d>=maxDepth)continue;
+    if(x>0)push(i-1,d+1);if(x+1<w)push(i+1,d+1);if(y>0)push(i-w,d+1);if(y+1<h)push(i+w,d+1);
+  }
+  for(let j=0;j<tail;j++){
+    const i=q[j],d=depth[i],p=i*4,alpha=a[p+3];if(!alpha||d===0)continue;
+    const r=a[p],g=a[p+1],b=a[p+2],rg=r-g,bg=b-g;
+    // Magenta/purple spill, including darker edge pixels, but not orange or blue-only fur.
+    if(rg<8||bg<13||b<r*.8||r<b*.50)continue;
+    const strength=Math.min(1,Math.max(0,(Math.min(rg,bg)-7)/35)),near=(maxDepth+1-d)/maxDepth;
+    const amount=strength*(.55+.45*near);
+    const neutral=Math.round(r*.27+g*.53+b*.20);
+    a[p]=Math.round(r+(neutral-r)*amount);
+    a[p+1]=Math.round(g+(neutral-g)*amount);
+    a[p+2]=Math.round(b+(neutral-b)*amount);
+    if(d<=2&&strength>.42)a[p+3]=Math.round(alpha*(1-strength*(d===1?.92:.52)));
+    changed=true;
+  }
+  return changed;
+}
+function refinePetCanvas(source){
+  const ctx=source.getContext("2d"),im=ctx.getImageData(0,0,source.width,source.height);
+  if(!refinePetEdges(im.data,source.width,source.height))return false;
+  ctx.putImageData(im,0,0);return true;
+}
 function generatedMask(source,job){
  return new Promise((resolve,reject)=>{
    const small=document.createElement('canvas');small.width=small.height=320;const ctx=small.getContext('2d');ctx.drawImage(source,0,0,320,320);
@@ -888,6 +953,7 @@ async function generatePetAvatar(){
   const sprite=await imageCanvas(data.image);if(!valid())return;
   setPhotoStatus('Подготавливаю игровой силуэт…');const ready=chromaPet(sprite)||await generatedMask(sprite,job);
   if(!valid())return;
+  refinePetCanvas(ready);
   if(!encodeAutoPhoto(ready))throw Error('mask');
   st.autoImage=ready;drawPhotoPreview();setPhotoStatus('Двойник готов! Если нравится, сохрани питомца.');$('photoAuto').textContent='✦ Создать другой вариант';
  }catch(e){
