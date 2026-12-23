@@ -119,6 +119,14 @@ header{display:flex;gap:7px;align-items:center;padding:5px 8px 5px 5px;backgroun
 .room-category{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:800;padding:7px 3px 1px;color:#785338;flex-shrink:0}
 .room-variants{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;flex-shrink:0}.room-variant{display:flex;align-items:center;flex-direction:column;justify-content:center;gap:3px;min-width:0;background:#f9e8ca;border-radius:12px;padding:5px 3px;color:#694429;border:1px solid #d5ad79;font-size:10px;line-height:1.15;box-shadow:none}.room-variant.selected{background:#e2e8c5;border:2px solid #829761}.room-variant img{width:100%;height:42px;object-fit:contain}.room-variant span{max-width:100%;overflow-wrap:anywhere}.room-variant small{font-size:9px;color:#865f44;font-weight:500}.room-variant:disabled{opacity:.68}
 
+
+/* Clean floor by default. Optional floor textiles follow the perspective of the room. */
+.room-decor .rug{width:72%;height:clamp(34px,17%,82px);max-height:none;left:14%;bottom:0;object-fit:fill;filter:drop-shadow(0 2px 2px #4c27123d)}
+.room-decor .rug.rug-bed{width:72%;height:auto;max-height:30%;left:14%;object-fit:contain}
+.pet-wrap.custom-room:not(.rug-visible) .pet-svg{padding-bottom:2px}
+.pet-wrap.custom-room:not(.rug-visible) .pet-svg::before{bottom:-2px;height:5%}
+.room-category .floor-toggle{font-size:10px;padding:5px 9px}
+
 </style>
 </head>
 <body>
@@ -330,7 +338,7 @@ const DAILY=[{k:"feed",need:3,title:"Покорми 3 раза",reward:20},{k:"p
 function today(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
 function blankStats(){return {level:1,exp:0,sat:80,mood:70,energy:60,health:100}}
 function blankTasks(){return {feed:0,play:0,mini:0,trip:0,claim:0}}
-function defaults(){return {version:2,coins:120,...blankStats(),hatched:false,taps:0,day:today(),tasks:blankTasks(),shop:{food:2,med:1,ball:1},rhythm:{visits:0,night:0,morning:0,day:0,evening:0},room:{window:true,rug:false,bowl:true,toy:false,shelf:false,lamp:false},finds:[],materials:blankCounts(MATERIALS),crafted:blankCounts(RECIPES),shelfTicks:0,pets:{},activePet:null,customPhoto:null,furniture:emptyFurniture(),decor:{rug:"",bowl:"",toy:"",shelf:"",lamp:""},adventure:null,lastTrip:null,trips:0,achievements:{},lifetime:{feed:0,play:0,mini:0},lastActive:Date.now()};}
+function defaults(){return {version:2,coins:120,...blankStats(),hatched:false,taps:0,day:today(),tasks:blankTasks(),shop:{food:2,med:1,ball:1},rhythm:{visits:0,night:0,morning:0,day:0,evening:0},room:{window:true,rug:false,rugVisual:false,bowl:true,toy:false,shelf:false,lamp:false},finds:[],materials:blankCounts(MATERIALS),crafted:blankCounts(RECIPES),shelfTicks:0,pets:{},activePet:null,customPhoto:null,furniture:emptyFurniture(),decor:{rug:"",bowl:"",toy:"",shelf:"",lamp:""},adventure:null,lastTrip:null,trips:0,achievements:{},lifetime:{feed:0,play:0,mini:0},lastActive:Date.now()};}
 function nonnegative(v,fallback=0){return typeof v==="number"&&Number.isFinite(v)?Math.max(0,Math.floor(v)):fallback}
 function safeName(v,fallback){return typeof v==="string"?(v.trim().slice(0,20)||fallback):fallback}
 function validBreed(b){return typeof b==="string"&&Object.hasOwn(BREEDS,b)}
@@ -507,7 +515,14 @@ function refreshRoomPet(){
 function renderDecor(){
   const r=S.room||{},box=$("roomDecor");
   const parts=[];
-  for(const k of DECOR_SLOTS){const f=currentDecor(k);if(r[k]&&f)parts.push(`<img class="d ${k}${f.variant?' decor-'+f.variant:''}" src="${ART[f.icon]}" alt="" draggable="false">`)}
+  // The plants are part of the illustrated room; keep their care bonus without
+  // inserting a second floating pot into the scene.
+  const rugVisible=!!(r.rug&&r.rugVisual);
+  $("petWrap").classList.toggle("rug-visible",rugVisible);
+  for(const k of DECOR_SLOTS){
+    if(k==="shelf"||k==="rug"&&!rugVisible)continue;
+    const f=currentDecor(k);if(r[k]&&f)parts.push(`<img class="d ${k}${k==="rug"&&f.icon==="bed"?" rug-bed":""}${f.variant?' decor-'+f.variant:''}" src="${ART[f.icon]}" alt="" draggable="false">`);
+  }
   setHTML(box,parts.join(""));
   document.querySelector(".app").classList.toggle("window-off",!r.window);
   document.querySelector(".app").classList.toggle("lamp-on",r.lamp&&!!currentDecor("lamp"));
@@ -689,7 +704,12 @@ function renderRoom(){
  const labels={rug:"Коврики и лежанки",bowl:"Миски",toy:"Игрушки",shelf:"Растения",lamp:"Освещение"};
  for(const slot of DECOR_SLOTS){
   const active=currentDecor(slot),base=BASE_DECOR[slot],items=Object.entries(FURNITURE).filter(([,f])=>f.slot===slot);
-  html+=`<div class="room-category"><span>${labels[slot]}</span><button class="${r[slot]?"green":"gray"}" ${active?`onclick="toggleRoom('${slot}')"`:"disabled"} style="font-size:10px;padding:5px 9px">${r[slot]?"Вкл":"Выкл"}</button></div><div class="room-variants">`;
+  const showRug=!!(r.rug&&r.rugVisual);
+  const control=slot==="rug"?`<button class="floor-toggle ${showRug?"green":"gray"}" type="button" onclick="toggleRugVisual()">${showRug?"Скрыть":"Показать"}</button>`:`<button class="${r[slot]?"green":"gray"}" ${active?`onclick="toggleRoom('${slot}')"`:"disabled"} style="font-size:10px;padding:5px 9px">${r[slot]?"Вкл":"Выкл"}</button>`;
+  html+=`<div class="room-category"><span>${labels[slot]}</span>${control}</div>`;
+  if(slot==="rug")html+='<p class="panel-hint">Можно скрыть коврик, не теряя активный бонус.</p>';
+  if(slot==="shelf")html+='<p class="panel-hint">Зелёный уголок уже нарисован на фоне комнаты. Улучшения дают бонус к здоровью без дополнительного горшка.</p>';
+  html+='<div class="room-variants">';
   const variant=(key,f,owned)=>{
    const selected=S.decor[slot]===key&&owned,locked=!owned&&highestPetLevel()<f.need;
    return `<button class="room-variant ${selected?"selected":""}" ${selected?"disabled":locked?"disabled":owned?`onclick="equipFurniture('${slot}','${key}')"`:`onclick="buyFurniture('${key}')"`}>${decorIcon(f)}<span>${f.label}</span><small>${selected?"Выбрано":owned?"Выбрать":locked?"🔒 Ур. "+f.need:f.price+" 🪙"}</small></button>`;
@@ -701,6 +721,12 @@ function renderRoom(){
  html+='<button class="blue wide" onclick="tab(\'shop\')">Открыть магазин мебели</button>';
  html+=`<div class="item"><div class="ic">🔎</div><div class="nm"><b>Коллекция находок</b><br>${S.finds.length}/${FIND_POOL.length} собрано</div><button class="blue" onclick="tab('adventure')">Смотреть</button></div>`;
  setHTML(p,html);
+}
+function toggleRugVisual(){
+ const show=!(S.room.rug&&S.room.rugVisual);
+ S.room.rugVisual=show;
+ if(show)S.room.rug=true;
+ save();render();toast(show?"Коврик показан":"Коврик скрыт, бонус сохранён");
 }
 function toggleRoom(k){
   if(!S.room)S.room={};
@@ -737,7 +763,7 @@ function switchPet(b){if(!S.hatched||!validBreed(b)||!S.pets[b]||b===S.activePet
 function adoptPet(b){if(b==="custom"){openPhotoEditor();return}if(!S.hatched||!validBreed(b)||S.pets[b])return;if(!canCare()||mini)return;const price=BREEDS[b].price;if(S.coins<price){toast("Не хватает монет");return}syncPet();S.coins-=price;S.pets[b]=newPet(b);loadPet(b);save();render();toast("Новый питомец: "+activePet().name+"! 🐾")}
 function equipFurniture(slot,k){
  if(!DECOR_SLOTS.includes(slot)||!(k===""&&BASE_DECOR[slot]||Object.hasOwn(FURNITURE,k)&&S.furniture[k]&&FURNITURE[k].slot===slot))return;
- S.decor[slot]=k;S.room[slot]=true;if(slot==="shelf")S.shelfTicks=0;save();render();toast("Установлено: "+currentDecor(slot).label);
+ S.decor[slot]=k;S.room[slot]=true;if(slot==="rug")S.room.rugVisual=!!k;if(slot==="shelf")S.shelfTicks=0;save();render();toast("Установлено: "+currentDecor(slot).label);
 }
 function buyFurniture(k){
  if(!Object.hasOwn(FURNITURE,k)||S.furniture[k])return;const f=FURNITURE[k];
