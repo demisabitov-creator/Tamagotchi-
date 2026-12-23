@@ -106,6 +106,19 @@ header{display:flex;gap:7px;align-items:center;padding:5px 8px 5px 5px;backgroun
 .pet-wrap.custom-room .pet-svg img.custom-pet-photo.cut{position:relative;z-index:1;filter:drop-shadow(0 3px 3px #44281b4d) brightness(1.025) sepia(.045)}
 @media(max-height:650px){.pet-wrap.custom-room .pet-svg{padding-bottom:7px}.pet-wrap.custom-room .pet-svg::before{bottom:1px}}
 
+
+/* Crafting: warm inventory tiles and route-specific ingredients. */
+.adventure-switch{display:grid;grid-template-columns:1fr 1fr;gap:6px;flex-shrink:0}.adventure-switch button{min-height:38px;border-radius:13px;font-size:12px;background:#f5dbb6}.adventure-switch button.selected{background:linear-gradient(#a9b980,#788d4c);color:#fff8e7;border-color:#63763a}
+.material-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;flex-shrink:0}.material-cell{position:relative;text-align:center;padding:6px 2px;background:#fae8cc;border:1px solid #deb989;border-radius:12px;min-width:0}.material-cell.empty{opacity:.59}.material-cell .material-icon{font-size:23px;display:block;line-height:1.2}.material-cell small{display:block;font-size:10px;overflow-wrap:anywhere;line-height:1.2}.material-cell b{color:#775138;font-size:11px}
+.recipe{flex-shrink:0;border:1px solid #d5b084;background:linear-gradient(140deg,#fff1d9,#f3d9b2);border-radius:14px;padding:8px;display:grid;gap:6px}.recipe-title{display:flex;align-items:center;gap:7px}.recipe-title .material-icon{font-size:27px}.recipe-title b{display:block;font-size:13px}.recipe-title small{font-size:10px;color:#805d42;display:block;line-height:1.25}.recipe-needs{display:flex;gap:4px;flex-wrap:wrap;font-size:10px}.recipe-needs span{background:#e5e9c9;color:#526737;border:1px solid #b4bc83;border-radius:9px;padding:4px 5px}.recipe-needs span.missing{background:#f9dfcc;color:#a05437;border-color:#dba789}.recipe-actions{display:flex;gap:5px}.recipe-actions button{flex:1;min-width:0;font-size:11px;padding:7px 4px;min-height:33px}.route-loot{display:block;color:#805e49;font-size:10px;line-height:1.35;margin-top:3px}.loot-tokens{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin:6px 0}.loot-token{background:#fff0d6;border:1px solid #d1ab79;border-radius:12px;padding:5px 8px;font-size:12px;font-weight:700}
+
+
+/* Interchangeable furniture variants reuse the room's illustrated palette. */
+.decor-oat{filter:sepia(.32) saturate(.72) brightness(1.13)!important}.decor-rose{filter:hue-rotate(320deg) saturate(.76) brightness(1.03)!important}.decor-moss{filter:hue-rotate(30deg) saturate(.83)!important}.decor-blue{filter:hue-rotate(112deg) saturate(.63)!important}.decor-gold{filter:sepia(.43) saturate(1.2) brightness(1.12)!important}
+.room-decor .shelf{width:18%;height:25%;left:2%;bottom:23%;z-index:1}.room-decor .lamp{width:17%;height:25%;right:2%;bottom:24%;z-index:1}
+.room-category{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:800;padding:7px 3px 1px;color:#785338;flex-shrink:0}
+.room-variants{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;flex-shrink:0}.room-variant{display:flex;align-items:center;flex-direction:column;justify-content:center;gap:3px;min-width:0;background:#f9e8ca;border-radius:12px;padding:5px 3px;color:#694429;border:1px solid #d5ad79;font-size:10px;line-height:1.15;box-shadow:none}.room-variant.selected{background:#e2e8c5;border:2px solid #829761}.room-variant img{width:100%;height:42px;object-fit:contain}.room-variant span{max-width:100%;overflow-wrap:anywhere}.room-variant small{font-size:9px;color:#865f44;font-weight:500}.room-variant:disabled{opacity:.68}
+
 </style>
 </head>
 <body>
@@ -268,15 +281,56 @@ const BREEDS={
   custom:{label:"Свой питомец",rarity:"Личный",price:0,weight:0,name:"Мой питомец",art:"cat"}
 };
 const TRAITS={affection:{label:"Ласковый",detail:"+3 настроения при кормлении"},playful:{label:"Игрун",detail:"+5 настроения при игре"},sleepy:{label:"Соня",detail:"+8 энергии при сне"},explorer:{label:"Исследователь",detail:"−3 энергии на приключение"}};
-const FURNITURE={bed:{label:"Мягкая лежанка",icon:"bed",price:65,slot:"rug",detail:"+12 к энергии при сне вместо +5"},ceramic:{label:"Керамическая миска",icon:"ceramic",price:55,slot:"bowl",detail:"+10 к сытости вместо +5"},balltoy:{label:"Мячик с колокольчиком",icon:"balltoy",price:45,slot:"toy",detail:"+10 к настроению вместо +5"},lamp:{label:"Тёплый ночник",icon:"lamp",price:80,slot:"lamp",detail:"+4 к настроению после сна"}};
+const FURNITURE={
+ bed:{label:"Мягкая лежанка",icon:"bed",price:65,slot:"rug",need:1,bonus:12,detail:"+12 к энергии при сне"},
+ ceramic:{label:"Керамическая миска",icon:"ceramic",price:55,slot:"bowl",need:1,bonus:10,detail:"+10 к сытости при кормлении"},
+ balltoy:{label:"Мячик с колокольчиком",icon:"balltoy",price:45,slot:"toy",need:1,bonus:10,detail:"+10 к настроению при игре"},
+ lamp:{label:"Тёплый ночник",icon:"lamp",price:80,slot:"lamp",need:1,bonus:4,detail:"+4 к настроению после сна"},
+ creamRug:{label:"Песочный коврик",icon:"rug",variant:"oat",price:55,slot:"rug",need:2,bonus:8,detail:"+8 к энергии при сне"},
+ flower:{label:"Маленький фикус",icon:"plant",variant:"moss",price:50,slot:"shelf",need:2,bonus:3,detail:"+3 к здоровью каждые 5 минут"},
+ wandToy:{label:"Удочка с пером",icon:"wand",price:65,slot:"toy",need:3,bonus:13,detail:"+13 к настроению при игре"},
+ blueBowl:{label:"Небесная миска",icon:"ceramic",variant:"blue",price:85,slot:"bowl",need:3,bonus:12,detail:"+12 к сытости при кормлении"},
+ roseBed:{label:"Пудровая лежанка",icon:"bed",variant:"rose",price:110,slot:"rug",need:4,bonus:15,detail:"+15 к энергии при сне"},
+ goldenLamp:{label:"Медовый светильник",icon:"lamp",variant:"gold",price:110,slot:"lamp",need:4,bonus:6,detail:"+6 к настроению после сна"},
+ fern:{label:"Изумрудный садик",icon:"plant",variant:"gold",price:95,slot:"shelf",need:5,bonus:4,detail:"+4 к здоровью каждые 5 минут"},
+ plushBall:{label:"Мятный клубок",icon:"balltoy",variant:"blue",price:110,slot:"toy",need:5,bonus:16,detail:"+16 к настроению при игре"},
+ goldBowl:{label:"Медовая миска",icon:"ceramic",variant:"gold",price:145,slot:"bowl",need:6,bonus:15,detail:"+15 к сытости при кормлении"},
+ luxuryBed:{label:"Премиум-лежанка",icon:"bed",variant:"oat",price:175,slot:"rug",need:8,bonus:20,detail:"+20 к энергии при сне"}
+};
+const BASE_DECOR={rug:{label:"Коврик",icon:"rug",bonus:5,detail:"+5 к энергии при сне"},bowl:{label:"Миска",icon:"food",bonus:5,detail:"+5 к сытости при кормлении"},toy:{label:"Мышка",icon:"mouse",bonus:5,detail:"+5 к настроению при игре"},shelf:{label:"Зелёный уголок",icon:"plant",bonus:2,detail:"+2 к здоровью каждые 5 минут"},lamp:null};
+const DECOR_SLOTS=["rug","bowl","toy","shelf","lamp"];
+function emptyFurniture(){return Object.fromEntries(Object.keys(FURNITURE).map(k=>[k,false]))}
+function highestPetLevel(){return Math.max(S.level,...Object.values(S.pets).map(p=>p.level))}
+function currentDecor(slot){const k=S.decor?.[slot];return k&&S.furniture[k]&&FURNITURE[k]?.slot===slot?FURNITURE[k]:BASE_DECOR[slot]}
+function decorIcon(f){return f?'<img class="'+(f.variant?'decor-'+f.variant:'')+'" src="'+ART[f.icon]+'" alt="" draggable="false">':'💡'}
+function decorBonus(slot){return S.room[slot]?(currentDecor(slot)?.bonus||0):0}
 const ROUTES={yard:{label:"Тихий двор",icon:"🌿",need:1,energy:12,seconds:30,coins:14,exp:8,loot:["🌿 лист","🪶 перо","🍂 листок","🌼 ромашка"]},garden:{label:"Таинственный сад",icon:"🌸",need:3,energy:20,seconds:90,coins:27,exp:15,loot:["🍄 грибочек","💧 капля","🦋 бабочка","🍀 клевер","🌺 редкий цветок"]},attic:{label:"Волшебный чердак",icon:"🌙",need:6,energy:30,seconds:180,coins:50,exp:28,loot:["⭐ звёздочка","🌙 лунный камень","🦉 пёрышко","🔑 старинный ключ","💎 кристалл","🪙 древняя монетка"]}};
+// Two actual ingredients per completed outing, in addition to the souvenir collection.
+ROUTES.pond={label:"Рыбный пруд",icon:"🐟",need:1,energy:14,seconds:45,coins:17,exp:10,loot:["💧 капля","🌿 лист","🌼 ромашка"]};
+const MATERIALS={
+ fish:{icon:"🐟",label:"Рыбка"},rice:{icon:"🌾",label:"Крупа"},twig:{icon:"🪵",label:"Палочка"},
+ string:{icon:"🧶",label:"Верёвка"},feather:{icon:"🪶",label:"Перо"},mushroom:{icon:"🍄",label:"Грибочек"},cone:{icon:"🌲",label:"Шишка"}
+};
+const ROUTE_MATERIALS={yard:["twig",["string","feather","rice"]],pond:["fish",["fish","rice","string"]],garden:["mushroom",["rice","feather","cone"]],attic:["string",["twig","feather","cone"]]};
+const RECIPES={
+ dinner:{label:"Рыбный обед",icon:"🍲",needs:{fish:1,rice:1},count:1,kind:"food",sat:42,mood:8,detail:"+42 сытости · +8 настроения"},
+ snack:{label:"Рыбное лакомство",icon:"🍣",needs:{fish:2},count:1,kind:"food",sat:30,mood:14,detail:"+30 сытости · +14 настроения"},
+ rod:{label:"Самодельная удочка",icon:"🎣",needs:{twig:1,string:1},count:3,kind:"toy",energy:8,mood:24,detail:"3 игры · +24 настроения за игру"},
+ pompom:{label:"Пёрышко на верёвочке",icon:"🪶",needs:{feather:1,string:1},count:2,kind:"toy",energy:6,mood:19,detail:"2 игры · +19 настроения за игру"},
+ souvenir:{label:"Лесной сувенир",icon:"🍄",needs:{mushroom:1,cone:1},count:1,kind:"sell",coins:16,detail:"Обмен в лавке на 16 монет · не еда"}
+};
+function blankCounts(catalog){return Object.fromEntries(Object.keys(catalog).map(k=>[k,0]))}
+function getRouteMaterials(k){const pool=ROUTE_MATERIALS[k];return pool?[pool[0],pool[1][Math.floor(Math.random()*pool[1].length)]]:[]}
+function validRouteMaterials(k,items){const pool=ROUTE_MATERIALS[k];return !!pool&&Array.isArray(items)&&items.length===2&&items[0]===pool[0]&&pool[1].includes(items[1])}
+function matLabel(k){const m=MATERIALS[k];return m.icon+" "+m.label}
+function addMaterial(k){if(Object.hasOwn(MATERIALS,k))S.materials[k]=Math.min(999,S.materials[k]+1)}
 const FIND_POOL=[...new Set([...Object.values(ROUTES).flatMap(r=>r.loot),"☔ зонтик"])];
 const PET_STATS=["level","exp","sat","mood","energy","health"];
 const DAILY=[{k:"feed",need:3,title:"Покорми 3 раза",reward:20},{k:"play",need:2,title:"Поиграй 2 раза",reward:25},{k:"mini",need:1,title:"Сыграй в мини-игру",reward:30},{k:"trip",need:1,title:"Сходи в приключение",reward:18}];
 function today(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
 function blankStats(){return {level:1,exp:0,sat:80,mood:70,energy:60,health:100}}
 function blankTasks(){return {feed:0,play:0,mini:0,trip:0,claim:0}}
-function defaults(){return {version:2,coins:120,...blankStats(),hatched:false,taps:0,day:today(),tasks:blankTasks(),shop:{food:2,med:1,ball:1},rhythm:{visits:0,night:0,morning:0,day:0,evening:0},room:{window:true,rug:false,bowl:true,toy:false,shelf:false,lamp:false},finds:[],shelfTicks:0,pets:{},activePet:null,customPhoto:null,furniture:{bed:false,ceramic:false,balltoy:false,lamp:false},adventure:null,lastTrip:null,trips:0,achievements:{},lifetime:{feed:0,play:0,mini:0},lastActive:Date.now()};}
+function defaults(){return {version:2,coins:120,...blankStats(),hatched:false,taps:0,day:today(),tasks:blankTasks(),shop:{food:2,med:1,ball:1},rhythm:{visits:0,night:0,morning:0,day:0,evening:0},room:{window:true,rug:false,bowl:true,toy:false,shelf:false,lamp:false},finds:[],materials:blankCounts(MATERIALS),crafted:blankCounts(RECIPES),shelfTicks:0,pets:{},activePet:null,customPhoto:null,furniture:emptyFurniture(),decor:{rug:"",bowl:"",toy:"",shelf:"",lamp:""},adventure:null,lastTrip:null,trips:0,achievements:{},lifetime:{feed:0,play:0,mini:0},lastActive:Date.now()};}
 function nonnegative(v,fallback=0){return typeof v==="number"&&Number.isFinite(v)?Math.max(0,Math.floor(v)):fallback}
 function safeName(v,fallback){return typeof v==="string"?(v.trim().slice(0,20)||fallback):fallback}
 function validBreed(b){return typeof b==="string"&&Object.hasOwn(BREEDS,b)}
@@ -299,9 +353,19 @@ function normalize(raw){
   for(const k of Object.keys(d.rhythm))d.rhythm[k]=nonnegative(o.rhythm?.[k]??(k==="day"?o.rhythm?.dayT:undefined));
   for(const k of Object.keys(d.room))if(typeof o.room?.[k]==="boolean")d.room[k]=o.room[k];
   for(const k of Object.keys(d.furniture))d.furniture[k]=o.furniture?.[k]===true;
-  if(!d.furniture.lamp)d.room.lamp=false;
+  for(const slot of DECOR_SLOTS){
+    const equipped=o.decor?.[slot],legacy=Object.keys(FURNITURE).find(k=>d.furniture[k]&&FURNITURE[k].slot===slot)||"";
+    d.decor[slot]=equipped===""&&slot!=="lamp"?"":(typeof equipped==="string"&&d.furniture[equipped]&&FURNITURE[equipped]?.slot===slot?equipped:legacy);
+  }
+  if(!d.decor.lamp)d.room.lamp=false;
   if(o.day===today())for(const k of ["feed","play","mini","trip","claim","_feed","_play","_mini","_trip"])d.tasks[k]=nonnegative(o.tasks?.[k]);
   d.finds=Array.isArray(o.finds)?[...new Set(o.finds.filter(x=>FIND_POOL.includes(x)))]:[];
+  for(const k of Object.keys(MATERIALS))d.materials[k]=Math.min(999,nonnegative(o.materials?.[k]));
+  for(const k of Object.keys(RECIPES))d.crafted[k]=Math.min(999,nonnegative(o.crafted?.[k]));
+  // Existing collected feathers and mushrooms receive one material each, once.
+  if(!o.materials||typeof o.materials!=="object"){
+    for(const f of d.finds){const k=({"🪶 перо":"feather","🦉 пёрышко":"feather","🍄 грибочек":"mushroom"})[f];if(k)d.materials[k]++}
+  }
   d.shelfTicks=Math.min(49,d.shelfTicks);
   for(const k of Object.keys(d.lifetime))d.lifetime[k]=Math.max(nonnegative(o.lifetime?.[k]),nonnegative(o.tasks?.[k]));
   if(o.achievements&&typeof o.achievements==="object")for(const k of ["firstTrip","collector","travel","grown","decorator","family","friend","allFinds"])if(o.achievements[k]===true)d.achievements[k]=true;
@@ -311,8 +375,8 @@ function normalize(raw){
     if(!Object.keys(d.pets).length)d.pets.tortie=newPet("tortie",d,"Котёнок","affection");
     d.activePet=validBreed(o.activePet)&&d.pets[o.activePet]?o.activePet:Object.keys(d.pets)[0];
     for(const k of PET_STATS)d[k]=d.pets[d.activePet][k];
-    const a=o.adventure;if(a&&typeof a==="object"&&Object.hasOwn(ROUTES,a.route)&&a.pet===d.activePet&&ROUTES[a.route].loot.includes(a.loot)&&typeof a.end==="number"&&Number.isFinite(a.end))d.adventure={route:a.route,pet:a.pet,loot:a.loot,end:Math.min(a.end,Date.now()+ROUTES[a.route].seconds*1000)};
-    if(o.lastTrip&&Object.hasOwn(ROUTES,o.lastTrip.route)&&FIND_POOL.includes(o.lastTrip.loot))d.lastTrip={route:o.lastTrip.route,loot:o.lastTrip.loot,newFind:o.lastTrip.newFind===true};
+    const a=o.adventure;if(a&&typeof a==="object"&&Object.hasOwn(ROUTES,a.route)&&a.pet===d.activePet&&ROUTES[a.route].loot.includes(a.loot)&&typeof a.end==="number"&&Number.isFinite(a.end))d.adventure={route:a.route,pet:a.pet,loot:a.loot,materials:validRouteMaterials(a.route,a.materials)?a.materials.slice():getRouteMaterials(a.route),end:Math.min(a.end,Date.now()+ROUTES[a.route].seconds*1000)};
+    if(o.lastTrip&&Object.hasOwn(ROUTES,o.lastTrip.route)&&FIND_POOL.includes(o.lastTrip.loot))d.lastTrip={route:o.lastTrip.route,loot:o.lastTrip.loot,newFind:o.lastTrip.newFind===true,materials:validRouteMaterials(o.lastTrip.route,o.lastTrip.materials)?o.lastTrip.materials.slice():[]};
   }
   if(typeof o.lastActive==="number"&&Number.isFinite(o.lastActive)&&o.lastActive>0)d.lastActive=Math.min(o.lastActive,Date.now());
   return d;
@@ -443,10 +507,10 @@ function refreshRoomPet(){
 function renderDecor(){
   const r=S.room||{},box=$("roomDecor");
   const parts=[];
-  for(const [k,name] of [["rug",S.furniture.bed?"bed":"rug"],["bowl",S.furniture.ceramic?"ceramic":"food"],["toy",S.furniture.balltoy?"balltoy":"mouse"]])if(r[k])parts.push(`<img class="d ${k}" src="${ART[name]}" alt="" draggable="false">`);
+  for(const k of DECOR_SLOTS){const f=currentDecor(k);if(r[k]&&f)parts.push(`<img class="d ${k}${f.variant?' decor-'+f.variant:''}" src="${ART[f.icon]}" alt="" draggable="false">`)}
   setHTML(box,parts.join(""));
   document.querySelector(".app").classList.toggle("window-off",!r.window);
-  document.querySelector(".app").classList.toggle("lamp-on",r.lamp&&S.furniture.lamp);
+  document.querySelector(".app").classList.toggle("lamp-on",r.lamp&&!!currentDecor("lamp"));
 }
 function render(){
   resetDaily();
@@ -497,7 +561,7 @@ function feed(){
   if(!canCare())return;
   if(S.shop.food<=0){toast("Нет корма. Купи в магазине.");return}
   S.shop.food--;S.sat=clamp(S.sat+25);S.mood=clamp(S.mood+5);S.health=clamp(S.health+3);
-  if(S.room&&S.room.bowl)S.sat=clamp(S.sat+(S.furniture.ceramic?10:5));
+  if(S.room&&S.room.bowl)S.sat=clamp(S.sat+decorBonus("bowl"));
   if(traitIs("affection"))S.mood=clamp(S.mood+3);
   S.tasks.feed=(S.tasks.feed||0)+1;S.lifetime.feed++;
   addExp(6);animate("happy");toast("Котёнок поел из миски 🥣");save();render();
@@ -509,7 +573,7 @@ function play(){
   if(S.shop.ball<=0){toast("Нет удочки. Купи в магазине.");return}
   S.shop.ball--;
   S.energy=clamp(S.energy-10);S.mood=clamp(S.mood+20);S.sat=clamp(S.sat-5);
-  if(S.room&&S.room.toy)S.mood=clamp(S.mood+(S.furniture.balltoy?10:5));
+  if(S.room&&S.room.toy)S.mood=clamp(S.mood+decorBonus("toy"));
   if(traitIs("playful"))S.mood=clamp(S.mood+5);
   S.tasks.play=(S.tasks.play||0)+1;S.lifetime.play++;
   addExp(10);animate("happy");toast("Поиграли с удочкой 🎣");save();render();
@@ -517,9 +581,9 @@ function play(){
 function sleep(){
   if(!canCare())return;
   S.energy=clamp(S.energy+35);S.sat=clamp(S.sat-10);S.mood=clamp(S.mood+5);
-  if(S.room&&S.room.rug)S.energy=clamp(S.energy+(S.furniture.bed?12:5));
+  if(S.room&&S.room.rug)S.energy=clamp(S.energy+decorBonus("rug"));
   if(S.room&&S.room.window)S.mood=clamp(S.mood+5);
-  if(S.room.lamp)S.mood=clamp(S.mood+4);
+  if(S.room.lamp)S.mood=clamp(S.mood+decorBonus("lamp"));
   if(traitIs("sleepy"))S.energy=clamp(S.energy+8);
   addExp(8);animate("sleep");toast("Котёнок поспал 😴");save();render();
 }
@@ -553,7 +617,7 @@ function renderShop(){
     <div class="item"><div class="ic">${assetIcon("med")}</div><div class="nm">Лекарство (осталось: ${S.shop.med})</div><button class="green" onclick="buy('med',25)">25 🪙</button></div>
     <div class="item"><div class="ic">${assetIcon("wand")}</div><div class="nm">Удочка с мышкой (осталось: ${S.shop.ball})</div><button class="green" onclick="buy('ball',20)">20 🪙</button></div>
     <div class="section-title small">Мебель и украшения <small>${countFurniture()}/4</small></div>
-    ${Object.entries(FURNITURE).map(([k,f])=>`<div class="item"><div class="ic">${assetIcon(f.icon)}</div><div class="nm"><b>${f.label}</b><br><small>${f.detail}</small></div><button class="${S.furniture[k]?"gray":"green"}" ${S.furniture[k]?"disabled":`onclick="buyFurniture('${k}')"`}>${S.furniture[k]?"Куплено":f.price+" 🪙"}</button></div>`).join("")}
+    ${Object.entries(FURNITURE).sort((a,b)=>a[1].need-b[1].need).map(([k,f])=>{const locked=highestPetLevel()<f.need&&!S.furniture[k],owned=S.furniture[k];return `<div class="item"><div class="ic">${decorIcon(f)}</div><div class="nm"><b>${f.label}</b><br><small>${f.detail} · Ур. ${f.need}</small></div><button class="${owned||locked?"gray":"green"}" ${owned||locked?"disabled":`onclick="buyFurniture('${k}')"`}>${owned?"Куплено":locked?"🔒 "+f.need:f.price+" 🪙"}</button></div>`}).join("")}
   `);
 }
 function buy(k,price){
@@ -620,28 +684,27 @@ function endMini(completed=false){
 }
 
 function renderRoom(){
-  const p=$("panel-room");
-  const r=S.room||{};
-  const items=[
-    {k:"window",i:"🪟",n:"Солнечный свет",d:"Меняет освещение комнаты · +5 к настроению после сна"},
-    {k:"rug",i:assetIcon(S.furniture.bed?"bed":"rug"),n:S.furniture.bed?"Мягкая лежанка":"Коврик",d:S.furniture.bed?"+12 к энергии при сне":"+5 к энергии при сне"},
-    {k:"bowl",i:assetIcon(S.furniture.ceramic?"ceramic":"food"),n:S.furniture.ceramic?"Керамическая миска":"Миска",d:S.furniture.ceramic?"+10 к сытости при кормлении":"+5 к сытости при кормлении"},
-    {k:"toy",i:assetIcon(S.furniture.balltoy?"balltoy":"mouse"),n:S.furniture.balltoy?"Мячик с колокольчиком":"Игрушка",d:S.furniture.balltoy?"+10 к настроению при игре":"+5 к настроению при игре"},
-    {k:"shelf",i:assetIcon("plant"),n:"Зелёный уголок",d:"Уход за растением · +2 к здоровью каждые 5 минут"},
-  ];
-  if(S.furniture.lamp)items.push({k:"lamp",i:assetIcon("lamp"),n:"Тёплый ночник",d:"+4 к настроению после сна"});
-  let html='<div class="section-title">Моя комната</div>';
-  items.forEach(it=>{
-    const on=r[it.k];
-    html+=`<div class="item"><div class="ic">${it.i}</div><div class="nm"><b>${it.n}</b><br>${it.d}</div><button class="${on?"green":"gray"}" onclick="toggleRoom('${it.k}')">${on?"Вкл":"Выкл"}</button></div>`;
-  });
-  html+='<button class="blue wide" onclick="tab(\'shop\')">Открыть магазин мебели</button>';
-  html+=`<div class="item"><div class="ic">🔎</div><div class="nm"><b>Коллекция находок</b><br>${S.finds.length}/${FIND_POOL.length} собрано</div><button class="blue" onclick="tab('adventure')">Смотреть</button></div>`;
-  setHTML(p,html);
+ const p=$("panel-room"),r=S.room;
+ let html=`<div class="section-title">Моя комната <small>Ур. ${highestPetLevel()}</small></div><div class="item"><div class="ic">🪟</div><div class="nm"><b>Солнечный свет</b><br>+5 к настроению после сна</div><button class="${r.window?"green":"gray"}" onclick="toggleRoom('window')">${r.window?"Вкл":"Выкл"}</button></div><p class="panel-hint">Новые предметы открываются по максимальному уровню питомцев. Купленные варианты можно свободно менять.</p>`;
+ const labels={rug:"Коврики и лежанки",bowl:"Миски",toy:"Игрушки",shelf:"Растения",lamp:"Освещение"};
+ for(const slot of DECOR_SLOTS){
+  const active=currentDecor(slot),base=BASE_DECOR[slot],items=Object.entries(FURNITURE).filter(([,f])=>f.slot===slot);
+  html+=`<div class="room-category"><span>${labels[slot]}</span><button class="${r[slot]?"green":"gray"}" ${active?`onclick="toggleRoom('${slot}')"`:"disabled"} style="font-size:10px;padding:5px 9px">${r[slot]?"Вкл":"Выкл"}</button></div><div class="room-variants">`;
+  const variant=(key,f,owned)=>{
+   const selected=S.decor[slot]===key&&owned,locked=!owned&&highestPetLevel()<f.need;
+   return `<button class="room-variant ${selected?"selected":""}" ${selected?"disabled":locked?"disabled":owned?`onclick="equipFurniture('${slot}','${key}')"`:`onclick="buyFurniture('${key}')"`}>${decorIcon(f)}<span>${f.label}</span><small>${selected?"Выбрано":owned?"Выбрать":locked?"🔒 Ур. "+f.need:f.price+" 🪙"}</small></button>`;
+  };
+  if(base)html+=variant("",base,true);
+  for(const [key,f] of items)html+=variant(key,f,!!S.furniture[key]);
+  html+="</div>";
+ }
+ html+='<button class="blue wide" onclick="tab(\'shop\')">Открыть магазин мебели</button>';
+ html+=`<div class="item"><div class="ic">🔎</div><div class="nm"><b>Коллекция находок</b><br>${S.finds.length}/${FIND_POOL.length} собрано</div><button class="blue" onclick="tab('adventure')">Смотреть</button></div>`;
+ setHTML(p,html);
 }
 function toggleRoom(k){
   if(!S.room)S.room={};
-  if(!Object.hasOwn(S.room,k)||k==="lamp"&&!S.furniture.lamp)return;
+  if(!Object.hasOwn(S.room,k)||k==="lamp"&&!currentDecor("lamp"))return;
   S.room[k]=!S.room[k];
   if(k==="shelf")S.shelfTicks=0;
   save();render();toast(S.room[k]?"Включено":"Выключено");
@@ -672,7 +735,16 @@ function renderPets(){
 function renamePet(){const p=activePet(),el=$("petName");if(!p||!el)return;const name=el.value.trim().slice(0,20);if(!name){toast("Придумай имя");return}p.name=name;save();render();toast("Новое имя сохранено")}
 function switchPet(b){if(!S.hatched||!validBreed(b)||!S.pets[b]||b===S.activePet)return;if(!canCare())return;if(mini)return;syncPet();loadPet(b);save();render();toast("С тобой "+activePet().name)}
 function adoptPet(b){if(b==="custom"){openPhotoEditor();return}if(!S.hatched||!validBreed(b)||S.pets[b])return;if(!canCare()||mini)return;const price=BREEDS[b].price;if(S.coins<price){toast("Не хватает монет");return}syncPet();S.coins-=price;S.pets[b]=newPet(b);loadPet(b);save();render();toast("Новый питомец: "+activePet().name+"! 🐾")}
-function buyFurniture(k){if(!Object.hasOwn(FURNITURE,k)||S.furniture[k])return;const f=FURNITURE[k];if(S.coins<f.price){toast("Не хватает монет");return}S.coins-=f.price;S.furniture[k]=true;S.room[f.slot]=true;save();render();toast("Куплено: "+f.label)}
+function equipFurniture(slot,k){
+ if(!DECOR_SLOTS.includes(slot)||!(k===""&&BASE_DECOR[slot]||Object.hasOwn(FURNITURE,k)&&S.furniture[k]&&FURNITURE[k].slot===slot))return;
+ S.decor[slot]=k;S.room[slot]=true;if(slot==="shelf")S.shelfTicks=0;save();render();toast("Установлено: "+currentDecor(slot).label);
+}
+function buyFurniture(k){
+ if(!Object.hasOwn(FURNITURE,k)||S.furniture[k])return;const f=FURNITURE[k];
+ if(highestPetLevel()<f.need){toast("Нужен уровень "+f.need);return}
+ if(S.coins<f.price){toast("Не хватает монет");return}
+ S.coins-=f.price;S.furniture[k]=true;equipFurniture(f.slot,k);
+}
 function countFurniture(){return Object.values(S.furniture).filter(Boolean).length}
 function routeEnergy(r){return Math.max(1,r.energy-(traitIs("explorer")?3:0))}
 function startsWithFind(route){return ROUTES[route]?.loot||[]}
@@ -682,16 +754,60 @@ function startAdventure(k){
  if(!S.hatched||S.adventure||mini||!Object.hasOwn(ROUTES,k))return;const r=ROUTES[k],cost=routeEnergy(r);
  if(S.level<r.need){toast("Нужен уровень "+r.need);return}if(S.energy<cost){toast("Питомцу нужно отдохнуть");return}if(S.sat<15){toast("Сначала покорми котёнка");return}
  const unowned=r.loot.filter(x=>!S.finds.includes(x));const loot=(unowned.length&&Math.random()<.75?unowned:r.loot);const item=loot[Math.floor(Math.random()*loot.length)];
- S.energy=clamp(S.energy-cost);S.sat=clamp(S.sat-4);S.adventure={route:k,pet:S.activePet,loot:item,end:Date.now()+r.seconds*1000};save();render();toast("Котёнок отправился: "+r.label);
+ S.energy=clamp(S.energy-cost);S.sat=clamp(S.sat-4);S.adventure={route:k,pet:S.activePet,loot:item,materials:getRouteMaterials(k),end:Date.now()+r.seconds*1000};save();render();toast("Котёнок отправился: "+r.label);
 }
 function finishAdventure(){
- const a=S.adventure;if(!a||Date.now()<a.end)return false;const r=ROUTES[a.route];S.adventure=null;if(!r)return false;resetDaily();const newFind=!S.finds.includes(a.loot);if(newFind)S.finds.push(a.loot);S.trips++;S.tasks.trip=(S.tasks.trip||0)+1;S.coins+=r.coins;S.mood=clamp(S.mood+8);S.lastTrip={route:a.route,loot:a.loot,newFind};addExp(r.exp);toast(`Вернулся с прогулки: ${a.loot} · +${r.coins} 🪙`);return true;
+ const a=S.adventure;if(!a||Date.now()<a.end)return false;const r=ROUTES[a.route];S.adventure=null;if(!r)return false;resetDaily();const newFind=!S.finds.includes(a.loot);if(newFind)S.finds.push(a.loot);S.trips++;S.tasks.trip=(S.tasks.trip||0)+1;S.coins+=r.coins;S.mood=clamp(S.mood+8);const materials=validRouteMaterials(a.route,a.materials)?a.materials:getRouteMaterials(a.route);materials.forEach(addMaterial);S.lastTrip={route:a.route,loot:a.loot,newFind,materials};addExp(r.exp);toast(`Принёс: ${materials.map(matLabel).join(", ")} · +${r.coins} 🪙`);return true;
+}
+let adventureView="routes";
+function craftingReady(r){return Object.entries(r.needs).every(([k,n])=>S.materials[k]>=n)}
+function craftRecipe(key){
+ const r=Object.hasOwn(RECIPES,key)?RECIPES[key]:null;
+ if(!r||!S.hatched||mini)return;
+ if(!craftingReady(r)){toast("Не хватает материалов");return}
+ if(S.crafted[key]+r.count>999){toast("Сначала используй готовые предметы");return}
+ for(const [k,n] of Object.entries(r.needs))S.materials[k]-=n;
+ S.crafted[key]+=r.count;save();render();toast("Создано: "+r.icon+" "+r.label);
+}
+function useRecipe(key){
+ const r=Object.hasOwn(RECIPES,key)?RECIPES[key]:null;
+ if(!r||!S.hatched||mini||S.crafted[key]<1)return;
+ if(r.kind==="sell"){S.crafted[key]--;S.coins+=r.coins;save();render();toast("Получено "+r.coins+" монет 🪙");return}
+ if(!canCare())return;
+ if(r.kind==="toy"&&S.energy<r.energy){toast("Питомец устал");return}
+ resetDaily();S.crafted[key]--;
+ if(r.kind==="food"){
+  S.sat=clamp(S.sat+r.sat);S.mood=clamp(S.mood+r.mood+(traitIs("affection")?3:0));S.health=clamp(S.health+3);
+  S.tasks.feed=(S.tasks.feed||0)+1;S.lifetime.feed++;addExp(6);
+ }else{
+  S.energy=clamp(S.energy-r.energy);S.sat=clamp(S.sat-5);S.mood=clamp(S.mood+r.mood+(traitIs("playful")?5:0));
+  S.tasks.play=(S.tasks.play||0)+1;S.lifetime.play++;addExp(10);
+ }
+ animate("happy");toast(r.icon+" "+(r.kind==="food"?"Питомец поел!":"Питомец поиграл!"));save();render();
+}
+function chooseAdventureView(view){
+ if(!["routes","craft"].includes(view))return;adventureView=view;renderAdventure();$("panel-adventure").scrollTop=0;
+}
+function adventureSwitch(){
+ return `<div class="adventure-switch"><button class="${adventureView==="routes"?"selected":""}" type="button" onclick="chooseAdventureView('routes')">🧭 Походы</button><button class="${adventureView==="craft"?"selected":""}" type="button" onclick="chooseAdventureView('craft')">🧺 Мастерская</button></div>`;
+}
+function renderWorkshop(){
+ let html='<div class="section-title small">Мои материалы</div><div class="material-grid">';
+ for(const [k,m] of Object.entries(MATERIALS))html+=`<div class="material-cell ${S.materials[k]?"":"empty"}"><span class="material-icon">${m.icon}</span><small>${m.label}</small><b>×${S.materials[k]}</b></div>`;
+ html+='</div><p class="panel-hint">Материалы приносятся из походов. Объединяй их, чтобы создать предметы. Это игровые рецепты.</p><div class="section-title small">Рецепты</div>';
+ for(const [key,r] of Object.entries(RECIPES)){
+  const ready=craftingReady(r),owned=S.crafted[key],canUse=owned>0&&(r.kind==="sell"||(!S.adventure&&S.hatched));
+  const ingredients=Object.entries(r.needs).map(([m,n])=>`<span class="${S.materials[m]>=n?"":"missing"}">${matLabel(m)} ${Math.min(S.materials[m],n)}/${n}</span>`).join("");
+  html+=`<div class="recipe"><div class="recipe-title"><span class="material-icon">${r.icon}</span><div><b>${r.label}</b><small>${r.detail} · ${r.kind==="toy"?"Игр": "Готово"}: ${owned}</small></div></div><div class="recipe-needs">${ingredients}</div><div class="recipe-actions"><button class="${ready?"green":"gray"}" ${ready?'onclick="craftRecipe(\''+key+'\')"':'disabled'}>Создать</button><button class="${canUse?"blue":"gray"}" ${canUse?'onclick="useRecipe(\''+key+'\')"':'disabled'}>${r.kind==="food"?"Покормить":r.kind==="toy"?"Поиграть":"Обменять"}</button></div></div>`;
+ }
+ return html;
 }
 function renderAdventure(){
- let html=`<div class="section-title">Приключения <small>${S.trips} походов</small></div>`;
+ let html=`<div class="section-title">Приключения <small>${S.trips} походов</small></div>`+adventureSwitch();
+ if(adventureView==="craft"){setHTML($("panel-adventure"),html+renderWorkshop());return;}
  if(S.adventure){const r=ROUTES[S.adventure.route];html+=`<div class="trip-card"><b>${r.icon} ${r.label}</b><br>Котёнок исследует мир…<div class="trip-timer" id="tripCountdown">${countdown(S.adventure.end-Date.now())}</div><small>Награда появится автоматически, когда вернётся.</small></div>`;}
- else if(S.lastTrip){const a=S.lastTrip;html+=`<div class="trip-card"><b>Последняя находка</b><div style="font-size:21px">${a.loot}</div><small>${ROUTES[a.route].label} · ${a.newFind?"Новый предмет в коллекции":"Уже есть в коллекции"}</small></div>`;}
- for(const [k,r] of Object.entries(ROUTES)){const locked=S.level<r.need,busy=!!S.adventure;html+=`<div class="item"><div class="ic">${r.icon}</div><div class="nm"><b>${r.label}</b><br>${prettyDuration(r.seconds)} · ⚡ ${routeEnergy(r)} · ${r.coins} 🪙<br><small>${locked?"Ур. "+r.need:r.exp+" опыта и находка"}</small></div><button class="${locked||busy?"gray":"green"}" ${locked||busy?"disabled":`onclick="startAdventure('${k}')"`}>${locked?"🔒":busy?"Ждём":"В путь"}</button></div>`}
+ else if(S.lastTrip){const a=S.lastTrip;html+=`<div class="trip-card"><b>Питомец принёс</b><div class="loot-tokens">${(a.materials||[]).map(k=>`<span class="loot-token">${matLabel(k)}</span>`).join("")||a.loot}</div><small>${ROUTES[a.route].label} · Коллекция: ${a.loot}</small><button class="wide green" style="margin-top:7px" onclick="chooseAdventureView('craft')">В мастерскую</button></div>`;}
+ for(const [k,r] of Object.entries(ROUTES)){const locked=S.level<r.need,busy=!!S.adventure;html+=`<div class="item"><div class="ic">${r.icon}</div><div class="nm"><b>${r.label}</b><br>${prettyDuration(r.seconds)} · ⚡ ${routeEnergy(r)} · ${r.coins} 🪙<br><small>${locked?"Ур. "+r.need:r.exp+" опыта · 2 материала"}</small><span class="route-loot">Находки: ${[...new Set([ROUTE_MATERIALS[k][0],...ROUTE_MATERIALS[k][1]])].map(matLabel).join(", ")}</span></div><button class="${locked||busy?"gray":"green"}" ${locked||busy?"disabled":`onclick="startAdventure('${k}')"`}>${locked?"🔒":busy?"Ждём":"В путь"}</button></div>`}
  html+=`<div class="section-title small">Коллекция находок <small>${S.finds.length}/${FIND_POOL.length}</small></div><div class="find-list">${FIND_POOL.map(f=>`<span class="find ${S.finds.includes(f)?"found":"unfound"}">${S.finds.includes(f)?f:"🔒 "+f.split(" ").slice(1).join(" ")}</span>`).join("")}</div>`;
  setHTML($("panel-adventure"),html);
 }
@@ -1056,7 +1172,7 @@ setInterval(()=>{
   const rb=rhythmBonus();
   S.sat=clamp(S.sat-0.18+rb.sat*0.02);S.mood=clamp(S.mood-0.12+rb.mood*0.02);S.energy=clamp(S.energy+0.15);
   if(S.sat<10)S.health=clamp(Math.max(1,S.health-0.25));
-  if(S.room&&S.room.shelf){S.shelfTicks++;if(S.shelfTicks>=50){S.health=clamp(S.health+2);S.shelfTicks=0}}
+  if(S.room&&S.room.shelf){S.shelfTicks++;if(S.shelfTicks>=50){S.health=clamp(S.health+decorBonus("shelf"));S.shelfTicks=0}}
   save();render();
 },6000);
 setInterval(()=>{if(document.hidden||!S.adventure)return;if(Date.now()>=S.adventure.end){finishAdventure();return}const el=$("tripCountdown");if(el)el.textContent=countdown(S.adventure.end-Date.now());$("awayTime").textContent=countdown(S.adventure.end-Date.now())},1000);
