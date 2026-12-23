@@ -77,6 +77,25 @@ header{display:flex;gap:7px;align-items:center;padding:5px 8px 5px 5px;backgroun
 .photo-hint,.photo-status{color:#75552f}.photo-status.error{color:#ac3227;font-weight:800}.photo-card .photo-retry{width:100%;margin-top:5px;min-height:44px!important}
 @media(max-height:650px){.photo-card{padding:10px;gap:6px}.photo-preview,.photo-preview canvas{max-height:30dvh}}
 
+
+/* The room stays clear: compact needs disclosure and a separate pet toolbar. */
+.needs{flex-shrink:0;min-width:0;position:relative;z-index:3}
+.needs-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 25px;align-items:center;gap:4px;list-style:none;padding:5px 7px;min-height:44px;background:linear-gradient(180deg,#fff1d9,#ebc79b);border:1.5px solid #fff3dc;border-radius:22px;box-shadow:0 2px 6px #4b2d2463,inset 0 0 0 1px #cea579;cursor:pointer;touch-action:manipulation}
+.needs-summary::-webkit-details-marker{display:none}.needs-summary::marker{content:""}
+.needs-summary:focus-visible{outline:3px solid #f1ae4f;outline-offset:2px}
+.need-pill{min-width:0;display:flex;align-items:center;justify-content:center;gap:2px;padding:3px 1px;border-radius:13px;font-size:clamp(10px,3vw,13px);line-height:1;text-align:center;color:#68472e;font-weight:800;white-space:nowrap}
+.need-pill::before{content:"";width:clamp(18px,6.1vw,27px);height:clamp(18px,6.1vw,27px);flex:none;background:var(--stat-icon) center/contain no-repeat}
+.need-pill.sat{--stat-icon:var(--art-food)}.need-pill.mood{--stat-icon:var(--art-happy)}.need-pill.energy{--stat-icon:var(--art-energy)}.need-pill.health{--stat-icon:var(--art-health)}
+.need-pill small{font-size:.72em}.need-pill.low{background:#fbd0be;color:#a52e22;box-shadow:inset 0 0 0 1px #db795e}
+.needs-arrow{width:24px;height:24px;border:1px solid #cfab7a;border-radius:50%;display:grid;place-items:center;background:#fff0d4}
+.needs-arrow::before{content:"";width:7px;height:7px;border-right:2px solid #815339;border-bottom:2px solid #815339;transform:translateY(-2px) rotate(45deg);transition:transform .18s}
+.needs[open] .needs-arrow::before{transform:translateY(2px) rotate(225deg)}
+.needs .bars{margin-top:7px}.needs:not([open]) .bars{display:none}.bar.low{border-color:#f6aa90;box-shadow:0 2px 6px #4b2d2463,inset 0 0 0 1px #d77559}.bar.low .lbl b{color:#a52e22}
+.pet-meta{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-shrink:0;flex-wrap:wrap;z-index:5;min-width:0}
+.pet-meta .lvl{position:static;white-space:nowrap;flex-shrink:0}.pet-meta .hero-menu{position:static;flex-shrink:0;margin-left:auto}
+.pet-meta .hero-menu button{min-height:27px}
+@media(max-width:345px){.needs-summary{gap:2px;padding:4px 5px;grid-template-columns:repeat(4,minmax(0,1fr)) 22px}.need-pill::before{width:20px;height:20px}.needs-arrow{width:21px;height:21px}.pet-meta .hero-menu button{min-height:26px}}
+
 </style>
 </head>
 <body>
@@ -122,19 +141,32 @@ header{display:flex;gap:7px;align-items:center;padding:5px 8px 5px 5px;backgroun
     <div class="coins" id="coins" aria-label="Монеты">120</div>
   </header>
 
+  <details class="needs" id="needs">
+    <summary class="needs-summary" id="needsSummary" aria-label="Показатели питомца">
+      <span class="need-pill sat" id="pill-sat" title="Сытость"><span id="c-sat">80</span><small>%</small></span>
+      <span class="need-pill mood" id="pill-mood" title="Настроение"><span id="c-mood">70</span><small>%</small></span>
+      <span class="need-pill energy" id="pill-energy" title="Энергия"><span id="c-energy">60</span><small>%</small></span>
+      <span class="need-pill health" id="pill-health" title="Здоровье"><span id="c-health">100</span><small>%</small></span>
+      <span class="needs-arrow" aria-hidden="true"></span>
+    </summary>
     <div class="bars">
-      <div class="bar sat"><div class="lbl"><span>Сытость</span><b id="v-sat">80</b></div><div class="track"><div class="fill f-sat" id="b-sat"></div></div></div>
-      <div class="bar mood"><div class="lbl"><span>Настроение</span><b id="v-mood">70</b></div><div class="track"><div class="fill f-mood" id="b-mood"></div></div></div>
-      <div class="bar energy"><div class="lbl"><span>Энергия</span><b id="v-energy">60</b></div><div class="track"><div class="fill f-energy" id="b-energy"></div></div></div>
-      <div class="bar health"><div class="lbl"><span>Здоровье</span><b id="v-health">100</b></div><div class="track"><div class="fill f-health" id="b-health"></div></div></div>
+      <div class="bar sat" id="detail-sat"><div class="lbl"><span>Сытость</span><b id="v-sat">80</b></div><div class="track"><div class="fill f-sat" id="b-sat"></div></div></div>
+      <div class="bar mood" id="detail-mood"><div class="lbl"><span>Настроение</span><b id="v-mood">70</b></div><div class="track"><div class="fill f-mood" id="b-mood"></div></div></div>
+      <div class="bar energy" id="detail-energy"><div class="lbl"><span>Энергия</span><b id="v-energy">60</b></div><div class="track"><div class="fill f-energy" id="b-energy"></div></div></div>
+      <div class="bar health" id="detail-health"><div class="lbl"><span>Здоровье</span><b id="v-health">100</b></div><div class="track"><div class="fill f-health" id="b-health"></div></div></div>
     </div>
+  </details>
+
+  <div class="pet-meta">
+    <div class="lvl" id="lvl">Ур. 1 · Опыт 0/50</div>
+    <div class="hero-menu"><button data-tab="pets" aria-expanded="false" onclick="tab('pets')">🐾 Котята</button><button data-tab="adventure" aria-expanded="false" onclick="tab('adventure')">🧭 Походы</button></div>
+  </div>
 
   <div class="pet-wrap" id="petWrap">
     <div class="room-glow"></div>
     <div class="room-decor" id="roomDecor"></div>
     <div class="pet-svg" id="pet"></div><button id="photoFix" class="photo-fix" type="button" hidden onclick="openPhotoEditor()">✦ Создать игрового двойника</button>
-    <div class="lvl" id="lvl">Ур. 1 · Опыт 0/50</div>
-    <div class="hero-menu"><button data-tab="pets" aria-expanded="false" onclick="tab('pets')">🐾 Котята</button><button data-tab="adventure" aria-expanded="false" onclick="tab('adventure')">🧭 Походы</button></div>
+
     <div class="away-card" id="awayCard"><span>🧭 Котёнок исследует мир</span><strong id="awayTime">0:00</strong><small>Он скоро вернётся!</small></div>
   </div>
 
@@ -400,9 +432,14 @@ function render(){
   $("lvl").textContent=`Ур. ${S.level} · Опыт ${S.exp}/${S.level*50}`;
   $("coins").textContent=S.coins;
   [["sat","sat"],["mood","mood"],["energy","energy"],["health","health"]].forEach(([k,v])=>{
-    $("v-"+v).textContent=Math.round(S[k]);
+    const value=Math.round(S[k]),low=value<=25;
+    $("v-"+v).textContent=value;
     $("b-"+v).style.width=clamp(S[k])+"%";
+    $("c-"+v).textContent=value;
+    $("pill-"+v).classList.toggle("low",low);
+    $("detail-"+v).classList.toggle("low",low);
   });
+  $("needsSummary").setAttribute("aria-label",`Показатели питомца: сытость ${Math.round(S.sat)}%, настроение ${Math.round(S.mood)}%, энергия ${Math.round(S.energy)}%, здоровье ${Math.round(S.health)}%. Нажмите, чтобы раскрыть или свернуть.`);
   if($("pet").dataset.stage!==key){$("pet").innerHTML=catSVG(st);$("pet").dataset.stage=key}
   $("pet").classList.toggle("away",!!S.adventure);
   $("photoFix").hidden=!(S.activePet==='custom'&&S.customPhoto?.mode==='full'&&!S.adventure);
